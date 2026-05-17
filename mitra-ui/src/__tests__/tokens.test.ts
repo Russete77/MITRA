@@ -1,0 +1,20 @@
+import { colors } from "../tokens/colors";
+
+describe("MITRA brand colors", () => {
+  it("primary is MITRA yellow (drop-in key, new value)", () => {
+    expect(colors.primary).toBe("#F5D90A");
+  });
+  it("dark is ink", () => {
+    expect(colors.dark).toBe("#0A0A0A");
+  });
+  it("background is warm paper", () => {
+    expect(colors.background).toBe("#FAFAF7");
+  });
+  it("exposes MITRA aliases", () => {
+    expect(colors.yellow).toBe("#F5D90A");
+    expect(colors.ink).toBe("#0A0A0A");
+    expect(colors.paper).toBe("#FAFAF7");
+    expect(colors.paperDeep).toBe("#F2F1EC");
+    expect(colors.ink50).toBe("#6B6B6B");
+  });
+});
