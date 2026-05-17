@@ -11,14 +11,14 @@
 export const borderRadius = {
   /** 0px — sem arredondamento */
   none: 0,
-  /** 4px — inputs pequenos, badges */
-  sm: 4,
-  /** 8px — padrão (botões, inputs, containers) */
-  md: 8,
-  /** 12px — cards */
-  lg: 12,
-  /** 24px — pill buttons, tags */
-  pill: 24,
+  /** 0 — square (MITRA) */
+  sm: 0,
+  /** 0 — square (MITRA) */
+  md: 0,
+  /** 0 — square (MITRA) */
+  lg: 0,
+  /** 0 — square (MITRA) */
+  pill: 0,
   /** 9999px — círculo perfeito (avatares) */
   full: 9999,
 } as const;

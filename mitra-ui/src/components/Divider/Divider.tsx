@@ -21,7 +21,7 @@ export interface DividerProps {
 export function Divider({
   orientation = "horizontal",
   margin = "lg",
-  color = colors.grayLight,
+  color = colors.ink10,
   style,
 }: DividerProps) {
   const isH = orientation === "horizontal";

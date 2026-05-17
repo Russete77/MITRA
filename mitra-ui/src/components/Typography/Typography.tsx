@@ -21,7 +21,7 @@ export interface TypographyProps extends TextProps {
 
 export function Typography({
   variant = "body",
-  color = colors.dark,
+  color = colors.ink,
   align = "left",
   style,
   children,

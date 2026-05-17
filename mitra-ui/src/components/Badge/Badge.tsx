@@ -5,7 +5,7 @@
 import React from "react";
 import { View, Text, StyleSheet, type StyleProp, type ViewStyle } from "react-native";
 import { colors } from "../../tokens/colors";
-import { typography } from "../../tokens/typography";
+import { typography, fontFamily } from "../../tokens/typography";
 import { borderRadius } from "../../tokens/borders";
 import { spacing } from "../../tokens/spacing";
 
@@ -22,14 +22,15 @@ export interface BadgeProps {
   style?: StyleProp<ViewStyle>;
 }
 
+// MITRA tag: amarelo + ink por padrão.
 const variantColors: Record<BadgeVariant, { bg: string; text: string }> = {
-  primary: { bg: colors.primaryLight, text: colors.primaryDark },
-  success: { bg: colors.successLight, text: colors.successDark },
-  error: { bg: colors.errorLight, text: colors.errorDark },
-  warning: { bg: colors.warningLight, text: colors.warningDark },
-  info: { bg: colors.infoLight, text: colors.infoDark },
-  neutral: { bg: colors.grayLight, text: colors.gray },
-  default: { bg: colors.grayLight, text: colors.gray },
+  primary: { bg: colors.yellow, text: colors.ink },
+  default: { bg: colors.yellow, text: colors.ink },
+  success: { bg: colors.success, text: colors.white },
+  error: { bg: colors.error, text: colors.white },
+  warning: { bg: colors.warning, text: colors.ink },
+  info: { bg: colors.info, text: colors.white },
+  neutral: { bg: colors.ink, text: colors.yellow },
 };
 
 export function Badge({
@@ -68,17 +69,19 @@ const styles = StyleSheet.create({
     alignSelf: "flex-start",
     paddingHorizontal: spacing.sm,
     paddingVertical: spacing.xs,
-    borderRadius: borderRadius.sm,
+    borderRadius: borderRadius.sm, // 0 — square (MITRA)
   },
   sm: {
     paddingHorizontal: spacing.sm - 2,
     paddingVertical: 2,
   },
   text: {
-    fontFamily: typography.label.fontFamily,
-    fontSize: typography.label.fontSize,
+    fontFamily: fontFamily.mono,
+    fontSize: 10.5,
     fontWeight: typography.label.fontWeight,
     lineHeight: typography.label.lineHeight,
+    letterSpacing: 0.8,
+    textTransform: "uppercase",
   },
   textSm: {
     fontSize: 10,

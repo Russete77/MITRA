@@ -53,19 +53,22 @@ export function Card({
 
 const styles = StyleSheet.create({
   base: {
-    borderRadius: borderRadius.lg, // 12px para cards
+    borderRadius: borderRadius.lg, // 0 — square (MITRA é flat)
     overflow: "hidden",
   },
+  // MITRA é flat: "elevated" vira hairline ink10, sem sombra.
   elevated: {
     backgroundColor: colors.white,
-    ...shadows.light,
+    borderWidth: 1,
+    borderColor: colors.ink10,
+    ...shadows.none,
   },
   outlined: {
     backgroundColor: colors.white,
     borderWidth: 1,
-    borderColor: colors.grayLight,
+    borderColor: colors.ink10,
   },
   filled: {
-    backgroundColor: colors.backgroundSecondary,
+    backgroundColor: colors.paperDeep,
   },
 });
