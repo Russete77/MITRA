@@ -49,3 +49,16 @@ describe("MITRA typography", () => {
     expect(typography.stat.fontFamily).toBe("Archivo_900Black");
   });
 });
+
+import { colors as c2 } from "../tokens/colors";
+describe("MITRA accent re-tone", () => {
+  it("accent is distinct from primary and primaryDark", () => {
+    expect(c2.accent).toBe("#8A7A00");
+    expect(c2.accent).not.toBe(c2.primary);
+    expect(c2.accent).not.toBe(c2.primaryDark);
+  });
+  it("accentLight/accentDark are golden, not orange", () => {
+    expect(c2.accentLight).toBe("#FFF9CC");
+    expect(c2.accentDark).toBe("#6B5E00");
+  });
+});

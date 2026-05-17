@@ -8,8 +8,8 @@ export const colors = {
   // ── Cores Principais (Tabela 26) ──────────────────────────
   /** #F5D90A — CTAs, Destaques, Botões primários */
   primary: "#F5D90A",
-  /** #D4B800 — Hover, Links, Ênfase */
-  accent: "#D4B800",
+  /** #8A7A00 — Deep golden, distinct from primary; readable as link/emphasis on light bg */
+  accent: "#8A7A00",
   /** #0A0A0A — Textos principais, Fundos escuros */
   dark: "#0A0A0A",
   /** #6B6B6B — Textos secundários */
@@ -36,8 +36,8 @@ export const colors = {
   // ── Variações derivadas (para estados de UI) ─────────────
   primaryLight: "#FFF9CC",
   primaryDark: "#D4B800",
-  accentLight: "#FDEBD0",
-  accentDark: "#CA6B1B",
+  accentLight: "#FFF9CC",
+  accentDark: "#6B5E00",
   successLight: "#E8F5E9",
   successDark: "#1E8449",
   errorLight: "#FFEBEE",
