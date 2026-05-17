@@ -17,7 +17,7 @@ import {
   type TextStyle,
 } from "react-native";
 import { colors } from "../../tokens/colors";
-import { typography } from "../../tokens/typography";
+import { typography, fontFamily } from "../../tokens/typography";
 import { borderRadius } from "../../tokens/borders";
 import { spacing } from "../../tokens/spacing";
 
@@ -55,57 +55,57 @@ const variantStyles: Record<
   ButtonVariant,
   { container: ViewStyle; text: TextStyle; pressedContainer: ViewStyle }
 > = {
-  /** Primary: Fundo #F5A623, Texto #1A1A1A */
+  /** Primary (MITRA): Fundo amarelo #F5D90A, Texto ink #0A0A0A */
   primary: {
     container: {
       backgroundColor: colors.primary,
       borderWidth: 0,
     },
     text: {
-      color: colors.dark,
+      color: colors.ink,
     },
     pressedContainer: {
-      backgroundColor: colors.primaryDark,
+      backgroundColor: colors.yellowDeep,
     },
   },
-  /** Secondary: Fundo #1A1A1A, Texto #FFFFFF */
+  /** Secondary (MITRA): Fundo ink #0A0A0A, Texto branco #FFFFFF */
   secondary: {
     container: {
-      backgroundColor: colors.dark,
+      backgroundColor: colors.ink,
       borderWidth: 0,
     },
     text: {
       color: colors.white,
     },
     pressedContainer: {
-      backgroundColor: "#333333",
+      backgroundColor: colors.ink70,
     },
   },
-  /** Outline: Fundo transparente, Texto #F5A623, Borda #F5A623 */
+  /** Outline (MITRA): Fundo transparente, Texto/Borda ink #0A0A0A */
   outline: {
     container: {
       backgroundColor: "transparent",
-      borderWidth: 2,
-      borderColor: colors.primary,
+      borderWidth: 1.5,
+      borderColor: colors.ink,
     },
     text: {
-      color: colors.primary,
+      color: colors.ink,
     },
     pressedContainer: {
-      backgroundColor: colors.primaryLight,
+      backgroundColor: colors.paperDeep,
     },
   },
-  /** Ghost: Fundo transparente, Texto #6B6B6B */
+  /** Ghost (MITRA): Fundo paperDeep #F2F1EC, Texto ink #0A0A0A */
   ghost: {
     container: {
-      backgroundColor: "transparent",
+      backgroundColor: colors.paperDeep,
       borderWidth: 0,
     },
     text: {
-      color: colors.gray,
+      color: colors.ink,
     },
     pressedContainer: {
-      backgroundColor: "rgba(0, 0, 0, 0.05)",
+      backgroundColor: colors.ink10,
     },
   },
 };
@@ -234,14 +234,16 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     alignSelf: "flex-start",
+    borderRadius: borderRadius.md, // 0 — MITRA square corners
   },
   fullWidth: {
     alignSelf: "stretch",
     width: "100%",
   },
   text: {
-    fontFamily: typography.button.fontFamily,
-    fontWeight: typography.button.fontWeight,
+    fontFamily: fontFamily.semiBold,
+    fontWeight: "700",
+    letterSpacing: 0,
     textAlign: "center",
   },
 });

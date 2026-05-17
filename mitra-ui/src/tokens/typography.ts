@@ -2,14 +2,19 @@
 // MITRA Design System - Tipografia
 // ============================================================================
 // Conforme Documento Técnico v4.0, Seção 5.2, Tabela 27
-// Fonte: Inter (todas as variações)
+// Fonte: Archivo (display), DM Sans (corpo), JetBrains Mono (labels)
 // ============================================================================
 
 export const fontFamily = {
-  regular: "Inter-Regular",
-  medium: "Inter-Medium",
-  semiBold: "Inter-SemiBold",
-  bold: "Inter-Bold",
+  // DM Sans — corpo/UI
+  regular: "DMSans_400Regular",
+  medium: "DMSans_500Medium",
+  semiBold: "DMSans_700Bold",
+  bold: "DMSans_700Bold",
+  // Archivo — display/headlines (peso 900)
+  display: "Archivo_900Black",
+  // JetBrains Mono — labels/eyebrows
+  mono: "JetBrainsMono_500Medium",
 } as const;
 
 /**
@@ -17,68 +22,72 @@ export const fontFamily = {
  * Cada entrada mapeia: fontSize, lineHeight, fontFamily, fontWeight.
  */
 export const typography = {
-  /** Título (H1): Inter Bold, 32px / 2rem */
+  /** Título (H1): Archivo 900, 32px / 2rem */
   h1: {
-    fontFamily: fontFamily.bold,
+    fontFamily: fontFamily.display,
     fontSize: 32,
     lineHeight: 40,
     fontWeight: "700" as const,
+    letterSpacing: -1.3,
   },
-  /** Subtítulo (H2): Inter SemiBold, 24px / 1.5rem */
+  /** Subtítulo (H2): Archivo 900, 24px / 1.5rem */
   h2: {
-    fontFamily: fontFamily.semiBold,
+    fontFamily: fontFamily.display,
     fontSize: 24,
     lineHeight: 32,
     fontWeight: "600" as const,
+    letterSpacing: -0.6,
   },
-  /** Seção (H3): Inter Medium, 20px / 1.25rem */
+  /** Seção (H3): DM Sans SemiBold, 20px / 1.25rem */
   h3: {
-    fontFamily: fontFamily.medium,
+    fontFamily: fontFamily.semiBold,
     fontSize: 20,
     lineHeight: 28,
     fontWeight: "500" as const,
   },
-  /** Corpo: Inter Regular, 16px / 1rem */
+  /** Corpo: DM Sans Regular, 16px / 1rem */
   body: {
     fontFamily: fontFamily.regular,
     fontSize: 16,
     lineHeight: 24,
     fontWeight: "400" as const,
   },
-  /** Body Small: Inter Regular, 14px */
+  /** Body Small: DM Sans Regular, 14px */
   bodySmall: {
     fontFamily: fontFamily.regular,
     fontSize: 14,
     lineHeight: 20,
     fontWeight: "400" as const,
   },
-  /** Caption: Inter Regular, 14px / 0.875rem */
+  /** Caption: DM Sans Regular, 14px / 0.875rem */
   caption: {
     fontFamily: fontFamily.regular,
     fontSize: 14,
     lineHeight: 20,
     fontWeight: "400" as const,
   },
-  /** Botões: Inter SemiBold, 16px / 1rem */
+  /** Botões: DM Sans SemiBold, 16px / 1rem */
   button: {
     fontFamily: fontFamily.semiBold,
     fontSize: 16,
     lineHeight: 24,
     fontWeight: "600" as const,
   },
-  /** Label pequeno: Inter Medium, 12px */
+  /** Label pequeno: JetBrains Mono, 12px */
   label: {
-    fontFamily: fontFamily.medium,
+    fontFamily: fontFamily.mono,
     fontSize: 12,
     lineHeight: 16,
     fontWeight: "500" as const,
+    letterSpacing: 1.2,
   },
-  /** Número grande (stats/KPIs): Inter Bold, 40px */
+  /** Número grande (stats/KPIs): Archivo 900, 40px */
   stat: {
-    fontFamily: fontFamily.bold,
+    fontFamily: fontFamily.display,
     fontSize: 40,
     lineHeight: 48,
     fontWeight: "700" as const,
+    letterSpacing: -1.6,
   },
 } as const;
 

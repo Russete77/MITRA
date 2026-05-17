@@ -1,235 +1,425 @@
 // ============================================================================
-// MITRA App — Tela: Home (Dashboard do Aluno)
+// MITRA App — Tela: Home (Dashboard do Aluno) — MITRA Design v2
 // ============================================================================
-import { View, Text, StyleSheet, ScrollView, RefreshControl, Pressable } from "react-native";
-import { useState, useCallback } from "react";
-import { useAuth } from "@/providers/AuthProvider";
-import { useProfile } from "@/hooks/useProfile";
-import { useOccupancy } from "@/hooks/useOccupancy";
-import { useUpsell } from "@/hooks/useUpsell";
-import { router } from "expo-router";
 import {
-  Card,
-  OccupancyBar,
+  View,
+  StyleSheet,
+  ScrollView,
+  RefreshControl,
+  Pressable,
+  ActivityIndicator,
+  Alert,
+} from "react-native";
+import { useState, useCallback } from "react";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { router } from "expo-router";
+import { useProfile } from "@/hooks/useProfile";
+import { useCheckins } from "@/hooks/useCheckins";
+import { useWorkout } from "@/hooks/useWorkout";
+import { useClasses } from "@/hooks/useClasses";
+import {
+  Button,
   Typography,
-  Stack,
-  CheckinCard,
-  Header,
-  Skeleton,
+  Icon,
   colors,
   spacing,
 } from "@mitra/ui";
 
+// ── Date helpers ─────────────────────────────────────────────────────────────
+
+const DAYS_PT = ["DOM", "SEG", "TER", "QUA", "QUI", "SEX", "SÁB"] as const;
+const MONTHS_PT = [
+  "JAN", "FEV", "MAR", "ABR", "MAI", "JUN",
+  "JUL", "AGO", "SET", "OUT", "NOV", "DEZ",
+] as const;
+
+function buildDateLabel(): string {
+  const now = new Date();
+  const day = DAYS_PT[now.getDay()];
+  const date = now.getDate();
+  const month = MONTHS_PT[now.getMonth()];
+  return `${day}, ${date} ${month}`;
+}
+
+// ── Screen ───────────────────────────────────────────────────────────────────
+
 export default function HomeScreen() {
-  const { user } = useAuth();
   const { profile, isLoading: profileLoading, refetch: refetchProfile } = useProfile();
-  const { gyms, loading: occupancyLoading, refresh: refreshOccupancy } = useOccupancy();
-  const { recommendations } = useUpsell();
+  const { stats, loading: checkinsLoading, refresh: refreshCheckins } = useCheckins();
+  const { plans, loading: workoutLoading, refresh: refreshWorkout } = useWorkout();
+  const { schedules, loading: classesLoading, refresh: refreshClasses } = useClasses();
+
   const [refreshing, setRefreshing] = useState(false);
 
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
-    await Promise.all([refetchProfile(), refreshOccupancy()]);
+    await Promise.all([
+      refetchProfile(),
+      refreshCheckins(),
+      refreshWorkout(),
+      refreshClasses(),
+    ]);
     setRefreshing(false);
-  }, []);
+  }, [refetchProfile, refreshCheckins, refreshWorkout, refreshClasses]);
 
-  const greeting = () => {
-    const hour = new Date().getHours();
-    if (hour < 12) return "Bom dia";
-    if (hour < 18) return "Boa tarde";
-    return "Boa noite";
-  };
+  // Derived values
+  const firstName = profile?.full_name?.split(" ")[0] ?? "Atleta";
+  const dateLabel = buildDateLabel();
+
+  const heroPlan = plans[0] ?? null;
+  const heroExerciseCount =
+    heroPlan?.plan_days?.[0]?.exercises?.length ??
+    heroPlan?.exercises?.length ??
+    0;
+  const hasHero = heroPlan !== null;
+
+  const visibleSchedules = schedules.slice(0, 5);
+  const hasSchedules = schedules.length > 0;
+
+  // Show a centred spinner while the very first profile load is in flight
+  const initialLoading = profileLoading && !profile;
+
+  if (initialLoading) {
+    return (
+      <SafeAreaView style={styles.safe}>
+        <View style={styles.centerFill}>
+          <ActivityIndicator size="large" color={colors.ink} />
+        </View>
+      </SafeAreaView>
+    );
+  }
 
   return (
-    <View style={styles.container}>
-      <Header
-        title="MITRA"
-        subtitle={profile ? `${greeting()}, ${profile.full_name.split(" ")[0]}` : ""}
-      />
-
+    <SafeAreaView style={styles.safe} edges={["top"]}>
       <ScrollView
-        style={styles.content}
+        style={styles.scroll}
         contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
             onRefresh={onRefresh}
-            tintColor={colors.primary}
+            tintColor={colors.ink}
           />
         }
       >
-        <Stack spacing="lg">
-          {/* Ocupação em Tempo Real */}
-          <View>
-            <Text style={styles.sectionTitle}>Ocupação Agora</Text>
-            {occupancyLoading ? (
-              <Skeleton height={80} />
-            ) : (
-              gyms.map((gym) => (
-                <Card key={gym.gym_id} style={styles.occupancyCard}>
-                  <Text style={styles.gymName}>{gym.gym_name}</Text>
-                  <OccupancyBar
-                    current={gym.current_count}
-                    capacity={gym.max_capacity}
-                    level={gym.level}
-                  />
-                  <Text style={styles.occupancyText}>
-                    {gym.current_count}/{gym.max_capacity} pessoas ({gym.percentage}%)
-                  </Text>
-                </Card>
-              ))
-            )}
+        {/* ── Header row ─────────────────────────────────────── */}
+        <View style={styles.headerRow}>
+          <View style={styles.headerLeft}>
+            <Typography variant="h1" color={colors.ink} style={styles.greeting}>
+              Oi, {firstName}.
+            </Typography>
+            <Typography variant="label" color={colors.ink50} style={styles.dateLabel}>
+              {dateLabel}
+            </Typography>
+          </View>
+          <Pressable
+            onPress={() => router.push("/settings/notifications")}
+            hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel="Notificações"
+            style={styles.bellBtn}
+          >
+            <Icon name="bell" size={24} color={colors.ink} />
+          </Pressable>
+        </View>
+
+        {/* ── Hero card — treino do dia ───────────────────────── */}
+        <View style={styles.heroCard}>
+          {/* Tag */}
+          <View style={styles.heroTag}>
+            <Typography variant="label" color={colors.ink} style={styles.heroTagText}>
+              HOJE
+            </Typography>
           </View>
 
-          {/* Estatísticas do Aluno */}
-          <View>
-            <Text style={styles.sectionTitle}>Seus Números</Text>
-            {profileLoading ? (
-              <Skeleton height={120} />
-            ) : profile ? (
-              <View style={styles.statsGrid}>
-                <Card style={styles.statCard}>
-                  <Text style={styles.statNumber}>{profile.total_checkins}</Text>
-                  <Text style={styles.statLabel}>Check-ins</Text>
-                </Card>
-                <Card style={styles.statCard}>
-                  <Text style={styles.statNumber}>{profile.current_streak}</Text>
-                  <Text style={styles.statLabel}>Sequência</Text>
-                </Card>
-                <Card style={styles.statCard}>
-                  <Text style={styles.statNumber}>{profile.longest_streak}</Text>
-                  <Text style={styles.statLabel}>Recorde</Text>
-                </Card>
-              </View>
-            ) : null}
-          </View>
+          {hasHero ? (
+            <>
+              <Typography variant="h2" color={colors.white} style={styles.heroTitle}>
+                {heroPlan.name}
+              </Typography>
+              <Typography
+                variant="bodySmall"
+                color={colors.ink30}
+                style={styles.heroMeta}
+              >
+                {heroExerciseCount} exercícios · Coach
+              </Typography>
 
-          {/* Smart Upsell */}
-          {recommendations.length > 0 && (
-            <View>
-              {recommendations.map((rec, i) => (
-                <Pressable
-                  key={i}
+              <View style={styles.heroButtons}>
+                <Button
+                  title="INICIAR TREINO"
+                  variant="primary"
+                  onPress={() => router.push("/(tabs)/workout")}
+                  accessibilityLabel="Iniciar treino"
+                  style={styles.heroCtaBtn}
+                />
+                <Button
+                  title="Trocar"
+                  variant="ghost"
                   onPress={() => router.push("/(tabs)/plans")}
-                >
-                  <Card style={styles.upsellCard}>
-                    <Text style={styles.upsellBadge}>
-                      {rec.upsell_type === "multi_gym" ? "🏢" : rec.upsell_type === "special_classes" ? "🧘" : "⭐"} UPGRADE
-                    </Text>
-                    <Text style={styles.upsellText}>{rec.reason}</Text>
-                    <View style={styles.upsellFooter}>
-                      <Text style={styles.upsellPrice}>
-                        +R$ {rec.price_diff.toFixed(2)}/mês
-                      </Text>
-                      <Text style={styles.upsellCta}>Ver planos →</Text>
-                    </View>
-                  </Card>
-                </Pressable>
-              ))}
-            </View>
+                  accessibilityLabel="Trocar plano de treino"
+                  style={styles.heroGhostBtn}
+                />
+              </View>
+            </>
+          ) : workoutLoading ? (
+            <ActivityIndicator size="small" color={colors.white} style={styles.heroLoader} />
+          ) : (
+            <>
+              <Typography variant="h2" color={colors.white} style={styles.heroTitle}>
+                Sem ficha ainda
+              </Typography>
+              <Typography
+                variant="bodySmall"
+                color={colors.ink30}
+                style={styles.heroMeta}
+              >
+                Fale com a recepção para montar seu treino
+              </Typography>
+            </>
           )}
+        </View>
 
-          {/* Último Check-in */}
-          {profile?.last_checkin_at && (
-            <View>
-              <Text style={styles.sectionTitle}>Último Check-in</Text>
-              <CheckinCard
-                date={profile.last_checkin_at}
-                method="facial_controlid"
-              />
-            </View>
-          )}
-        </Stack>
+        {/* ── Quick stats ─────────────────────────────────────── */}
+        <View style={styles.statsRow}>
+          <View style={styles.statItem}>
+            <Typography variant="h1" color={colors.ink} style={styles.statNumber}>
+              {stats.thisMonth}
+            </Typography>
+            <Typography variant="label" color={colors.ink50} style={styles.statLabel}>
+              TREINOS
+            </Typography>
+          </View>
+          <View style={styles.statDivider} />
+          <View style={styles.statItem}>
+            <Typography variant="h1" color={colors.ink} style={styles.statNumber}>
+              {stats.currentStreak}
+            </Typography>
+            <Typography variant="label" color={colors.ink50} style={styles.statLabel}>
+              SEQUÊNCIA
+            </Typography>
+          </View>
+          <View style={styles.statDivider} />
+          <View style={styles.statItem}>
+            <Typography variant="h1" color={colors.ink} style={styles.statNumber}>
+              {stats.bestStreak}
+            </Typography>
+            <Typography variant="label" color={colors.ink50} style={styles.statLabel}>
+              RECORDE
+            </Typography>
+          </View>
+        </View>
+
+        {/* ── Coach card ──────────────────────────────────────── */}
+        <View style={styles.coachCard}>
+          <Typography variant="h2" color={colors.ink} style={styles.coachHeading}>
+            Seu coach
+          </Typography>
+          <Typography variant="body" color={colors.ink70} style={styles.coachBody}>
+            Acompanhamento e mensagens chegam em breve.
+          </Typography>
+          <Button
+            title="Falar com o coach"
+            variant="secondary"
+            disabled
+            onPress={() => Alert.alert("Coach", "Em breve")}
+            accessibilityLabel="Falar com o coach"
+            style={styles.coachBtn}
+          />
+        </View>
+
+        {/* ── Aulas da semana ─────────────────────────────────── */}
+        {hasSchedules && (
+          <View style={styles.classesSection}>
+            <Typography variant="label" color={colors.ink50} style={styles.sectionTitle}>
+              AULAS DA SEMANA
+            </Typography>
+            {visibleSchedules.map((s) => (
+              <View key={s.id} style={styles.classRow}>
+                <View style={styles.classDayBadge}>
+                  <Typography variant="label" color={colors.ink} style={styles.classDayText}>
+                    {DAYS_PT[s.day_of_week]}
+                  </Typography>
+                </View>
+                <View style={styles.classInfo}>
+                  <Typography variant="body" color={colors.ink} style={styles.className}>
+                    {s.class_name}
+                  </Typography>
+                  <Typography variant="bodySmall" color={colors.ink50}>
+                    {s.instructor_name}
+                  </Typography>
+                </View>
+                <Typography variant="label" color={colors.ink50} style={styles.classTime}>
+                  {s.start_time?.slice(0, 5) ?? ""}
+                </Typography>
+              </View>
+            ))}
+          </View>
+        )}
       </ScrollView>
-    </View>
+    </SafeAreaView>
   );
 }
 
+// ── Styles ───────────────────────────────────────────────────────────────────
+
 const styles = StyleSheet.create({
-  container: {
+  safe: {
     flex: 1,
-    backgroundColor: colors.backgroundSecondary,
+    backgroundColor: colors.paper,
   },
-  content: {
+  scroll: {
     flex: 1,
   },
   scrollContent: {
-    padding: spacing.md,
-    paddingBottom: spacing.xxl,
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.lg,
+    paddingBottom: spacing["2xl"],
+    gap: spacing.xl,
   },
-  sectionTitle: {
-    fontSize: 18,
-    fontWeight: "700",
-    color: colors.dark,
-    marginBottom: spacing.sm,
+  centerFill: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
   },
-  occupancyCard: {
-    marginBottom: spacing.sm,
-  },
-  gymName: {
-    fontSize: 16,
-    fontWeight: "600",
-    color: colors.dark,
-    marginBottom: spacing.xs,
-  },
-  occupancyText: {
-    fontSize: 13,
-    color: colors.gray,
-    marginTop: spacing.xs,
-    textAlign: "right",
-  },
-  statsGrid: {
+
+  // Header
+  headerRow: {
     flexDirection: "row",
-    gap: spacing.sm,
+    alignItems: "flex-start",
+    justifyContent: "space-between",
   },
-  statCard: {
+  headerLeft: {
+    flex: 1,
+  },
+  greeting: {
+    fontSize: 34,
+    lineHeight: 38,
+  },
+  dateLabel: {
+    marginTop: spacing.xs,
+    letterSpacing: 1.5,
+  },
+  bellBtn: {
+    paddingTop: spacing.xs,
+    paddingLeft: spacing.sm,
+  },
+
+  // Hero card
+  heroCard: {
+    backgroundColor: colors.ink,
+    padding: spacing.xl,
+    borderRadius: 0,
+  },
+  heroTag: {
+    alignSelf: "flex-start",
+    backgroundColor: colors.yellow,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xs,
+    marginBottom: spacing.md,
+  },
+  heroTagText: {
+    letterSpacing: 1.5,
+    fontSize: 11,
+  },
+  heroTitle: {
+    color: colors.white,
+    marginBottom: spacing.sm,
+  },
+  heroMeta: {
+    marginBottom: spacing.xl,
+  },
+  heroButtons: {
+    flexDirection: "row",
+    gap: spacing.md,
+    alignItems: "center",
+  },
+  heroCtaBtn: {
+    flex: 1,
+  },
+  heroGhostBtn: {
+    // ghost sits beside CTA
+  },
+  heroLoader: {
+    marginTop: spacing.md,
+  },
+
+  // Stats
+  statsRow: {
+    flexDirection: "row",
+    backgroundColor: colors.white,
+    padding: spacing.lg,
+    alignItems: "center",
+  },
+  statItem: {
     flex: 1,
     alignItems: "center",
-    paddingVertical: spacing.md,
+  },
+  statDivider: {
+    width: 1,
+    height: 40,
+    backgroundColor: colors.ink10,
   },
   statNumber: {
-    fontSize: 28,
-    fontWeight: "800",
-    color: colors.primary,
+    fontSize: 32,
+    lineHeight: 36,
   },
   statLabel: {
-    fontSize: 12,
-    color: colors.gray,
     marginTop: spacing.xs,
+    letterSpacing: 1.5,
+    fontSize: 10,
   },
-  upsellCard: {
-    padding: spacing.md,
+
+  // Coach card
+  coachCard: {
+    backgroundColor: colors.yellow,
+    padding: spacing.xl,
+    borderRadius: 0,
+  },
+  coachHeading: {
     marginBottom: spacing.sm,
-    borderColor: colors.primary,
-    borderWidth: 1,
-    backgroundColor: colors.primaryLight,
   },
-  upsellBadge: {
-    fontSize: 12,
-    fontWeight: "800",
-    color: colors.primaryDark,
-    letterSpacing: 1,
+  coachBody: {
+    marginBottom: spacing.lg,
+    lineHeight: 22,
+  },
+  coachBtn: {
+    // disabled button from Button component
+  },
+
+  // Classes section
+  classesSection: {
+    gap: spacing.sm,
+  },
+  sectionTitle: {
+    letterSpacing: 2,
     marginBottom: spacing.xs,
   },
-  upsellText: {
-    fontSize: 14,
-    color: colors.dark,
-    lineHeight: 20,
-  },
-  upsellFooter: {
+  classRow: {
     flexDirection: "row",
-    justifyContent: "space-between",
     alignItems: "center",
-    marginTop: spacing.sm,
+    paddingVertical: spacing.md,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.ink10,
+    gap: spacing.md,
   },
-  upsellPrice: {
-    fontSize: 16,
-    fontWeight: "700",
-    color: colors.primary,
+  classDayBadge: {
+    width: 40,
+    alignItems: "center",
   },
-  upsellCta: {
-    fontSize: 14,
+  classDayText: {
+    letterSpacing: 1,
+    fontSize: 10,
+  },
+  classInfo: {
+    flex: 1,
+    gap: spacing.xs,
+  },
+  className: {
     fontWeight: "600",
-    color: colors.primaryDark,
+  },
+  classTime: {
+    letterSpacing: 1,
   },
 });

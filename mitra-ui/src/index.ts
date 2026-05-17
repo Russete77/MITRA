@@ -43,6 +43,12 @@ export type { AvatarProps, AvatarSize } from "./components/Avatar";
 export { Typography } from "./components/Typography";
 export type { TypographyProps } from "./components/Typography";
 
+export { Icon } from "./components/Icon";
+export type { IconProps, IconName } from "./components/Icon";
+
+export { MitraMark } from "./components/MitraMark";
+export type { MitraMarkProps } from "./components/MitraMark";
+
 // ── Componentes de Feedback ──────────────────────────────────────────────────
 export { Toast } from "./components/Toast";
 export type { ToastProps, ToastType } from "./components/Toast";

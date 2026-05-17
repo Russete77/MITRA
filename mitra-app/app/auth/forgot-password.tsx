@@ -1,122 +1,280 @@
 // ============================================================================
 // MITRA App — Tela: Esqueceu a Senha
 // ============================================================================
+// Design-ref: F1 "Entrada" — ScreenForgot
+// Re-skin: MITRA design system (square corners, ink/yellow palette, Archivo/DM Sans)
+// LÓGICA PRESERVADA: useAuth().resetPassword(email) + navegação existente
+// ============================================================================
 import { useState } from "react";
 import {
   View,
-  Text,
   StyleSheet,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
   Pressable,
-  Alert,
+  TextInput,
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { Link } from "expo-router";
-import { supabase } from "@/lib/supabase";
-import { Button, Input, Stack, colors, spacing } from "@mitra/ui";
+import { useAuth } from "@/providers/AuthProvider";
+import {
+  Button,
+  Typography,
+  Icon,
+  MitraMark,
+  colors,
+  spacing,
+} from "@mitra/ui";
 
 export default function ForgotPasswordScreen() {
+  // ── Auth logic (preserved) ────────────────────────────────────────────────
+  const { resetPassword } = useAuth();
   const [email, setEmail] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [sent, setSent] = useState(false);
+  const [resetError, setResetError] = useState<string | null>(null);
+
+  // UI state
+  const [emailFocused, setEmailFocused] = useState(false);
+  const emailFilled = email.trim().length > 0;
 
   const handleReset = async () => {
     if (!email.trim()) {
-      Alert.alert("Atenção", "Informe seu e-mail.");
+      setResetError("Informe seu e-mail.");
       return;
     }
 
+    setResetError(null);
     setIsLoading(true);
-    const { error } = await supabase.auth.resetPasswordForEmail(email.trim());
+    const { error } = await resetPassword(email.trim());
     setIsLoading(false);
 
     if (error) {
-      Alert.alert("Erro", error.message);
+      setResetError(error);
     } else {
       setSent(true);
     }
   };
 
   return (
-    <KeyboardAvoidingView
-      style={styles.container}
-      behavior={Platform.OS === "ios" ? "padding" : "height"}
-    >
-      <ScrollView
-        contentContainerStyle={styles.scrollContent}
-        keyboardShouldPersistTaps="handled"
+    <SafeAreaView style={styles.safe}>
+      <KeyboardAvoidingView
+        style={styles.flex}
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
       >
-        <View style={styles.brandSection}>
-          <Text style={styles.logo}>MITRA</Text>
-          <Text style={styles.title}>Recuperar Senha</Text>
-        </View>
+        <ScrollView
+          contentContainerStyle={styles.scrollContent}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+        >
+          {/* Mark */}
+          <View style={styles.markRow}>
+            <MitraMark size={32} />
+          </View>
 
-        <View style={styles.formSection}>
+          {/* Heading */}
+          <View style={styles.heading}>
+            <Typography
+              variant="label"
+              color={colors.ink50}
+              style={styles.eyebrow}
+            >
+              RECUPERAR ACESSO
+            </Typography>
+            <Typography variant="h1" color={colors.ink} style={styles.title}>
+              {sent ? "E-mail enviado!" : "Esqueceu a senha?"}
+            </Typography>
+          </View>
+
           {sent ? (
+            /* ── Success state ──────────────────────────────────────────── */
             <View style={styles.sentBox}>
-              <Text style={styles.sentTitle}>E-mail enviado!</Text>
-              <Text style={styles.sentText}>
+              <Typography variant="body" color={colors.ink70} align="center">
                 Verifique sua caixa de entrada para redefinir a senha.
-              </Text>
+              </Typography>
+
               <Link href="/auth/login" asChild>
-                <Pressable style={styles.backButton}>
-                  <Text style={styles.linkHighlight}>Voltar ao login</Text>
+                <Pressable
+                  style={styles.backButton}
+                  accessibilityRole="button"
+                  accessibilityLabel="Voltar ao login"
+                  hitSlop={8}
+                >
+                  <Typography variant="body" color={colors.ink} style={styles.backLink}>
+                    Voltar ao login
+                  </Typography>
                 </Pressable>
               </Link>
             </View>
           ) : (
-            <Stack spacing="md">
-              <Text style={styles.description}>
+            /* ── Form ────────────────────────────────────────────────────── */
+            <>
+              <Typography
+                variant="body"
+                color={colors.ink70}
+                style={styles.description}
+              >
                 Informe seu e-mail e enviaremos instruções para redefinir sua senha.
-              </Text>
-              <Input
-                label="E-mail"
-                placeholder="seu@email.com"
-                value={email}
-                onChangeText={setEmail}
-                keyboardType="email-address"
-                autoCapitalize="none"
-              />
+              </Typography>
+
+              {/* Email field — underline pattern */}
+              <View style={styles.field}>
+                <Typography
+                  variant="label"
+                  color={colors.ink50}
+                  style={styles.fieldLabel}
+                >
+                  E-MAIL
+                </Typography>
+                <View
+                  style={[
+                    styles.inputRow,
+                    {
+                      borderBottomColor:
+                        emailFocused || emailFilled ? colors.ink : colors.ink10,
+                    },
+                  ]}
+                >
+                  <TextInput
+                    value={email}
+                    onChangeText={setEmail}
+                    onFocus={() => setEmailFocused(true)}
+                    onBlur={() => setEmailFocused(false)}
+                    placeholder="seu@email.com"
+                    placeholderTextColor={colors.ink30}
+                    keyboardType="email-address"
+                    autoCapitalize="none"
+                    autoComplete="email"
+                    style={styles.input}
+                  />
+                  {emailFilled && (
+                    <Icon name="check" size={20} color={colors.success} />
+                  )}
+                </View>
+              </View>
+
+              {/* Error */}
+              {resetError && (
+                <Typography
+                  variant="bodySmall"
+                  color={colors.error}
+                  style={styles.errorText}
+                >
+                  {resetError}
+                </Typography>
+              )}
+
+              {/* CTA */}
               <Button
-                title="Enviar"
+                title="ENVIAR CÓDIGO"
                 onPress={handleReset}
                 loading={isLoading}
-                variant="primary"
-                size="lg"
+                variant="secondary"
+                fullWidth
+                rightIcon={<Icon name="arrow" size={18} color={colors.white} />}
               />
+
+              {/* Back to login */}
               <Link href="/auth/login" asChild>
-                <Pressable>
-                  <Text style={[styles.linkText, { textAlign: "center" }]}>
-                    Voltar ao login
-                  </Text>
+                <Pressable
+                  style={styles.footer}
+                  accessibilityRole="button"
+                  accessibilityLabel="Voltar ao login"
+                  hitSlop={8}
+                >
+                  <Typography variant="body" color={colors.ink70} align="center">
+                    Lembrou a senha?{" "}
+                    <Typography variant="body" color={colors.ink} style={styles.footerLink}>
+                      Voltar ao login
+                    </Typography>
+                  </Typography>
                 </Pressable>
               </Link>
-            </Stack>
+            </>
           )}
-        </View>
-      </ScrollView>
-    </KeyboardAvoidingView>
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.backgroundDark },
+  safe: {
+    flex: 1,
+    backgroundColor: colors.paper,
+  },
+  flex: {
+    flex: 1,
+  },
   scrollContent: {
     flexGrow: 1,
-    justifyContent: "center",
     paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.xxl,
+    paddingTop: spacing.md,
+    paddingBottom: spacing.xl,
   },
-  brandSection: { alignItems: "center", marginBottom: spacing.xl },
-  logo: { fontSize: 36, fontWeight: "800", color: colors.primary, letterSpacing: 4 },
-  title: { fontSize: 20, color: colors.whiteAlpha80, marginTop: spacing.xs },
-  formSection: { backgroundColor: colors.white, borderRadius: 16, padding: spacing.lg },
-  description: { color: colors.gray, fontSize: 14, lineHeight: 20, textAlign: "center" },
-  sentBox: { alignItems: "center", gap: spacing.md },
-  sentTitle: { fontSize: 20, fontWeight: "700", color: colors.success },
-  sentText: { color: colors.gray, fontSize: 14, textAlign: "center" },
-  backButton: { marginTop: spacing.md },
-  linkText: { color: colors.gray, fontSize: 14 },
-  linkHighlight: { color: colors.primary, fontWeight: "600", fontSize: 16 },
+  markRow: {
+    marginTop: spacing.sm,
+  },
+  heading: {
+    marginTop: spacing["2xl"],
+    marginBottom: spacing.xl,
+  },
+  eyebrow: {
+    textTransform: "uppercase",
+    letterSpacing: 2,
+  },
+  title: {
+    fontSize: 38,
+    lineHeight: 40,
+    marginTop: spacing.sm,
+  },
+  description: {
+    marginBottom: spacing.xl,
+  },
+  field: {
+    marginBottom: spacing.lg,
+  },
+  fieldLabel: {
+    textTransform: "uppercase",
+    letterSpacing: 1,
+    marginBottom: spacing.xs,
+  },
+  inputRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.sm,
+    borderBottomWidth: 2,
+    paddingVertical: spacing.sm,
+  },
+  input: {
+    flex: 1,
+    fontSize: 17,
+    fontWeight: "500",
+    color: colors.ink,
+    padding: 0,
+  },
+  errorText: {
+    marginTop: spacing.sm,
+    marginBottom: spacing.md,
+  },
+  sentBox: {
+    gap: spacing.xl,
+    alignItems: "center",
+    marginTop: spacing.md,
+  },
+  backButton: {
+    paddingVertical: spacing.xs,
+  },
+  backLink: {
+    fontWeight: "700",
+    textDecorationLine: "underline",
+  },
+  footer: {
+    marginTop: spacing.xl,
+    alignItems: "center",
+  },
+  footerLink: {
+    fontWeight: "700",
+  },
 });
