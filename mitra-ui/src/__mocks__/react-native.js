@@ -1,6 +1,8 @@
 module.exports = {
   View: 'View',
   Text: 'Text',
+  Pressable: 'Pressable',
+  TouchableOpacity: 'TouchableOpacity',
   Image: 'Image',
   ScrollView: 'ScrollView',
   FlatList: 'FlatList',
