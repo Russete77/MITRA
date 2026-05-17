@@ -251,7 +251,7 @@ export default function HomeScreen() {
                   </Typography>
                 </View>
                 <Typography variant="label" color={colors.ink50} style={styles.classTime}>
-                  {s.start_time.slice(0, 5)}
+                  {s.start_time?.slice(0, 5) ?? ""}
                 </Typography>
               </View>
             ))}

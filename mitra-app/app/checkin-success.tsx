@@ -2,13 +2,14 @@
 // MITRA App — Tela: Check-in Success (modal) — F1-T6
 // ============================================================================
 import { View, StyleSheet, Pressable } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { router } from "expo-router";
 import { useProfile } from "@/hooks/useProfile";
 import { useOccupancy } from "@/hooks/useOccupancy";
 import { Button, Icon, Typography, colors, spacing } from "@mitra/ui";
 
 export default function CheckinSuccessScreen() {
+  const insets = useSafeAreaInsets();
   const { profile } = useProfile();
   const { gyms, loading: occupancyLoading } = useOccupancy();
 
@@ -25,7 +26,7 @@ export default function CheckinSuccessScreen() {
         hitSlop={8}
         accessibilityRole="button"
         accessibilityLabel="Fechar"
-        style={styles.closeBtn}
+        style={[styles.closeBtn, { top: insets.top + spacing.sm }]}
       >
         <Icon name="close" size={24} color={colors.ink} />
       </Pressable>
@@ -79,7 +80,7 @@ export default function CheckinSuccessScreen() {
             DICA DO DIA
           </Typography>
           <Typography variant="body" color={colors.ink} style={styles.tipText}>
-            Hidrate-se antes do treino. 💧
+            Hidrate-se antes do treino.
           </Typography>
         </View>
       </View>
@@ -108,7 +109,6 @@ const styles = StyleSheet.create({
   // ── Close button ─────────────────────────────────────────────
   closeBtn: {
     position: "absolute",
-    top: spacing.xl,
     right: spacing.lg,
     zIndex: 10,
     padding: spacing.xs,

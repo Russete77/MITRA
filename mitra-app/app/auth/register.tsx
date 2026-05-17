@@ -178,6 +178,7 @@ function ObjetivoChips({
               onPress={() => onSelect(isSelected ? null : obj)}
               accessibilityRole="button"
               accessibilityLabel={obj}
+              accessibilityState={{ selected: isSelected }}
               hitSlop={4}
               style={[
                 chipStyles.chip,
@@ -248,15 +249,15 @@ export default function RegisterScreen() {
 
   const handleRegister = async () => {
     if (!fullName.trim() || !email.trim() || !password) {
-      Alert.alert("Atenção", "Preencha todos os campos.");
+      setRegisterError("Preencha todos os campos.");
       return;
     }
     if (password !== confirmPassword) {
-      Alert.alert("Atenção", "As senhas não coincidem.");
+      setRegisterError("As senhas não coincidem.");
       return;
     }
     if (password.length < 6) {
-      Alert.alert("Atenção", "A senha deve ter pelo menos 6 caracteres.");
+      setRegisterError("A senha deve ter pelo menos 6 caracteres.");
       return;
     }
 
