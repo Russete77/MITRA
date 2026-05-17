@@ -9,9 +9,14 @@ import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import * as SplashScreen from "expo-splash-screen";
 import { useFonts } from "expo-font";
-import { Archivo_900Black } from "@expo-google-fonts/archivo";
-import { DMSans_400Regular, DMSans_500Medium, DMSans_700Bold } from "@expo-google-fonts/dm-sans";
-import { JetBrainsMono_500Medium } from "@expo-google-fonts/jetbrains-mono";
+// Importar por subpath de peso (NÃO do barrel): o index.js do pacote faz
+// require() de TODOS os ~18 pesos; com disableHierarchicalLookup do monorepo
+// o Metro quebra em ./100Thin/*.ttf. O subpath requer só o .ttf usado.
+import { Archivo_900Black } from "@expo-google-fonts/archivo/900Black";
+import { DMSans_400Regular } from "@expo-google-fonts/dm-sans/400Regular";
+import { DMSans_500Medium } from "@expo-google-fonts/dm-sans/500Medium";
+import { DMSans_700Bold } from "@expo-google-fonts/dm-sans/700Bold";
+import { JetBrainsMono_500Medium } from "@expo-google-fonts/jetbrains-mono/500Medium";
 import { AuthProvider, useAuth } from "@/providers/AuthProvider";
 import { QueryProvider } from "@/providers/QueryProvider";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
