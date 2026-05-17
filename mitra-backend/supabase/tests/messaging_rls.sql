@@ -23,6 +23,8 @@ BEGIN
   ON CONFLICT (student_id, kind) DO UPDATE SET organization_id=EXCLUDED.organization_id
   RETURNING id INTO v_ts;
 
+  DELETE FROM messages WHERE thread_id IN (v_tc, v_ts);
+
   INSERT INTO messages(thread_id, sender_id, sender_role, body)
   VALUES (v_tc, v_student, 'student', 'oi coach'),
          (v_ts, v_student, 'student', 'oi suporte');
