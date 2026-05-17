@@ -1,0 +1,15 @@
+{
+  "name": "@mitra/types",
+  "version": "1.0.0",
+  "description": "MITRA Academia - Shared TypeScript types (single source of truth)",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "~5.9.2"
+  },
+  "license": "UNLICENSED",
+  "private": true
+}

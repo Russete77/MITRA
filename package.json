@@ -1,0 +1,27 @@
+{
+  "name": "mitra-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "mitra-types",
+    "mitra-ui",
+    "mitra-app",
+    "mitra-admin"
+  ],
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "clean": "turbo run clean"
+  },
+  "devDependencies": {
+    "turbo": "^2.3.0",
+    "prettier": "^3.4.0"
+  },
+  "packageManager": "npm@10.8.0",
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

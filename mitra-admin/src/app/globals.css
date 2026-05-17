@@ -1,0 +1,44 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap");
+
+:root {
+  --mitra-primary: #f5a623;
+  --mitra-dark: #1a1a1a;
+}
+
+body {
+  font-family: "Inter", system-ui, sans-serif;
+  background-color: #f8f9fa;
+}
+
+@layer components {
+  .card {
+    @apply rounded-xl bg-white shadow-sm border border-gray-100 p-5;
+  }
+  .kpi-card {
+    @apply card flex flex-col gap-1;
+  }
+  .btn-primary {
+    @apply bg-mitra-primary text-white font-semibold px-4 py-2 rounded-lg
+           hover:bg-mitra-accent transition-colors disabled:opacity-50;
+  }
+  .btn-outline {
+    @apply border border-gray-300 text-gray-700 font-medium px-4 py-2 rounded-lg
+           hover:bg-gray-50 transition-colors;
+  }
+  .input {
+    @apply w-full px-3 py-2 border border-gray-300 rounded-lg text-sm
+           focus:outline-none focus:ring-2 focus:ring-mitra-primary/30 focus:border-mitra-primary;
+  }
+  .badge {
+    @apply inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold;
+  }
+  .badge-success { @apply badge bg-emerald-100 text-emerald-700; }
+  .badge-warning { @apply badge bg-amber-100 text-amber-700; }
+  .badge-error   { @apply badge bg-red-100 text-red-700; }
+  .badge-info    { @apply badge bg-blue-100 text-blue-700; }
+  .badge-default { @apply badge bg-gray-100 text-gray-600; }
+}

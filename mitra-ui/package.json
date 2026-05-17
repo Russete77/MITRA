@@ -1,0 +1,27 @@
+{
+  "name": "@mitra/ui",
+  "version": "1.0.0",
+  "description": "MITRA Academia - Design System & Shared Components",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "scripts": {
+    "lint": "eslint src/",
+    "typecheck": "tsc --noEmit"
+  },
+  "peerDependencies": {
+    "react": ">=19.0.0",
+    "react-native": ">=0.81.0"
+  },
+  "devDependencies": {
+    "@types/react": "~19.1.0",
+    "typescript": "~5.9.2"
+  },
+  "keywords": [
+    "mitra",
+    "design-system",
+    "react-native",
+    "gym"
+  ],
+  "license": "UNLICENSED",
+  "private": true
+}

@@ -1,0 +1,7 @@
+{
+  "imports": {
+    "std/http/server": "https://deno.land/std@0.220.1/http/server.ts",
+    "@supabase/supabase-js": "https://esm.sh/@supabase/supabase-js@2.49.1",
+    "@shared/": "./supabase/functions/_shared/"
+  }
+}

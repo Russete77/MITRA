@@ -1,0 +1,37 @@
+name: CI - Admin Panel
+
+on:
+  push:
+    branches: [main]
+    paths: ['mitra-admin/**', 'mitra-ui/**', 'mitra-types/**']
+  pull_request:
+    branches: [main]
+    paths: ['mitra-admin/**', 'mitra-ui/**', 'mitra-types/**']
+
+jobs:
+  lint-typecheck-build:
+    name: Lint, Typecheck & Build
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint --workspace=mitra-admin
+
+      - name: Typecheck
+        run: npm run typecheck --workspace=mitra-admin
+
+      - name: Test
+        run: npm run test --workspace=mitra-admin
+
+      - name: Build
+        run: npm run build --workspace=mitra-admin

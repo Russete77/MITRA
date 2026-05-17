@@ -1,0 +1,90 @@
+# ================================
+# MITRA Monorepo Root .gitignore
+# ================================
+
+# ---------- Dependencies ----------
+node_modules/
+
+# ---------- Build / Output ----------
+dist/
+build/
+.next/
+out/
+web-build/
+
+# ---------- Expo / React Native ----------
+.expo/
+expo-env.d.ts
+.metro-health-check*
+.kotlin/
+*.orig.*
+
+# Generated native folders (Expo prebuild)
+**/ios/
+**/android/
+
+# Signing & certificates
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+*.pem
+
+# ---------- Supabase ----------
+supabase/.temp/
+supabase/.branches/
+
+# ---------- Environment files ----------
+*.env
+.env.local
+.env.*.local
+.env.*
+!.env.example
+
+# ---------- TypeScript ----------
+*.tsbuildinfo
+
+# ---------- Turborepo ----------
+.turbo/
+
+# ---------- Testing / Coverage ----------
+coverage/
+.nyc_output/
+
+# ---------- OS files ----------
+.DS_Store
+Thumbs.db
+Desktop.ini
+ehthumbs.db
+
+# ---------- IDE / Editor ----------
+.idea/
+.vscode/settings.json
+*.swp
+*.swo
+*~
+
+# ---------- Debug logs ----------
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+pnpm-debug.*
+
+# ---------- Lock file conflicts ----------
+*.lock.BACKUP.*
+*.lock.BASE.*
+*.lock.LOCAL.*
+*.lock.REMOTE.*
+
+# ---------- Temporary files ----------
+*.tmp
+*.temp
+.cache/
+
+# ---------- LibreOffice/Office orphaned locks ----------
+.~lock.*#
+
+# ---------- Projeto não relacionado (separado) ----------
+# SIMULAI-OAB tem seu próprio repositório git; não faz parte do monorepo MITRA.
+SIMULAI-OAB/

@@ -1,0 +1,115 @@
+name: CI - Mobile App
+
+on:
+  push:
+    branches: [main]
+    paths: ['mitra-app/**', 'mitra-ui/**', 'mitra-types/**']
+  pull_request:
+    branches: [main]
+    paths: ['mitra-app/**', 'mitra-ui/**', 'mitra-types/**']
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint-and-typecheck:
+    name: Lint & Typecheck
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint --workspace=mitra-app
+
+      - name: Typecheck
+        run: npm run typecheck --workspace=mitra-app
+
+      - name: Test
+        run: npm run test --workspace=mitra-app
+
+  expo-fingerprint-check:
+    name: Expo Fingerprint Check
+    runs-on: ubuntu-latest
+    outputs:
+      fingerprint: ${{ steps.fingerprint.outputs.fingerprint }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Calculate Expo Fingerprint
+        id: fingerprint
+        run: |
+          FINGERPRINT=$(npx expo-fingerprint@latest mitra-app || echo "unknown")
+          echo "fingerprint=$FINGERPRINT" >> $GITHUB_OUTPUT
+
+  eas-build-preview:
+    name: EAS Build Preview
+    runs-on: ubuntu-latest
+    needs: [lint-and-typecheck, expo-fingerprint-check]
+    if: github.event_name == 'pull_request'
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Setup EAS CLI
+        run: npm install -g eas-cli
+
+      - name: Build with EAS (Preview)
+        run: eas build --platform all --profile preview --non-interactive
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+
+  eas-build-production:
+    name: EAS Build Production
+    runs-on: ubuntu-latest
+    needs: [lint-and-typecheck, expo-fingerprint-check]
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Setup EAS CLI
+        run: npm install -g eas-cli
+
+      - name: Build with EAS (Production)
+        run: eas build --platform all --profile production --non-interactive
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
