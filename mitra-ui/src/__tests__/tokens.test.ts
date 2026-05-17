@@ -31,3 +31,21 @@ describe("MITRA square aesthetic", () => {
     expect(borderRadius.full).toBe(9999);
   });
 });
+
+import { fontFamily, typography } from "../tokens/typography";
+
+describe("MITRA typography", () => {
+  it("display family is Archivo", () => {
+    expect(fontFamily.display).toBe("Archivo_900Black");
+  });
+  it("body family is DM Sans", () => {
+    expect(fontFamily.regular).toBe("DMSans_400Regular");
+  });
+  it("mono family is JetBrains Mono", () => {
+    expect(fontFamily.mono).toBe("JetBrainsMono_500Medium");
+  });
+  it("h1/stat use the display family", () => {
+    expect(typography.h1.fontFamily).toBe("Archivo_900Black");
+    expect(typography.stat.fontFamily).toBe("Archivo_900Black");
+  });
+});
