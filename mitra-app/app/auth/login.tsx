@@ -204,9 +204,9 @@ export default function LoginScreen() {
               title="ENTRAR"
               onPress={handleLogin}
               loading={isLoading}
-              variant="primary"
+              variant="secondary"
               fullWidth
-              rightIcon={<Icon name="arrow" size={18} color={colors.ink} />}
+              rightIcon={<Icon name="arrow" size={18} color={colors.white} />}
             />
 
             <View style={styles.divider}>
