@@ -53,7 +53,7 @@ export const colors = {
   background: "#FAFAF7",
   backgroundSecondary: "#F2F1EC",
   backgroundDark: "#0A0A0A",
-  backgroundOverlay: "rgba(26, 26, 26, 0.5)",
+  backgroundOverlay: "rgba(10, 10, 10, 0.5)",
 
   // ── Ocupação em tempo real (F3 do PRD) ───────────────────
   /** Indicador visual: Baixa (verde) */
