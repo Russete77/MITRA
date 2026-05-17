@@ -6,6 +6,11 @@
 -- ============================================================================
 
 -- ════════════════════════════════════════════════════════════════
+-- 0.0 EXTENSION pg_net (necessária para os cron jobs net.http_post)
+-- ════════════════════════════════════════════════════════════════
+CREATE EXTENSION IF NOT EXISTS pg_net;
+
+-- ════════════════════════════════════════════════════════════════
 -- 0. OVERLOAD is_staff() sem parâmetro (usa auth.uid() implícito)
 -- ════════════════════════════════════════════════════════════════
 -- A migration 00001 criou is_staff(user_id UUID).
@@ -50,7 +55,8 @@ INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_typ
   ('avatars', 'avatars', true, 2097152, ARRAY['image/jpeg', 'image/png', 'image/webp']),
   ('exercise-videos', 'exercise-videos', true, 52428800, ARRAY['video/mp4', 'video/webm']),
   ('face-photos', 'face-photos', false, 5242880, ARRAY['image/jpeg', 'image/png']),
-  ('documents', 'documents', false, 10485760, ARRAY['application/pdf', 'image/jpeg', 'image/png']);
+  ('documents', 'documents', false, 10485760, ARRAY['application/pdf', 'image/jpeg', 'image/png'])
+ON CONFLICT (id) DO NOTHING;
 
 -- Storage policies: avatars (público leitura, autenticado upload)
 CREATE POLICY "Avatars são públicos para leitura" ON storage.objects
@@ -246,14 +252,14 @@ CREATE POLICY "Staff pode criar avaliações" ON physical_assessments
 
 -- notification_preferences: own
 ALTER TABLE notification_preferences ENABLE ROW LEVEL SECURITY;
-CREATE POLICY "Usuário pode ver próprias preferências" ON notification_preferences
+CREATE POLICY "Usuário pode ver próprias preferências np2" ON notification_preferences
   FOR SELECT USING (user_id = auth.uid());
-CREATE POLICY "Usuário pode atualizar próprias preferências" ON notification_preferences
+CREATE POLICY "Usuário pode atualizar próprias preferências np2" ON notification_preferences
   FOR ALL USING (user_id = auth.uid());
 
 -- user_face_data: own + staff
 ALTER TABLE user_face_data ENABLE ROW LEVEL SECURITY;
-CREATE POLICY "Usuário pode ver próprios dados faciais" ON user_face_data
+CREATE POLICY "Usuário pode ver próprios dados faciais fd2" ON user_face_data
   FOR SELECT USING (user_id = auth.uid() OR is_staff());
 CREATE POLICY "Sistema pode gerenciar dados faciais" ON user_face_data
   FOR ALL USING (auth.role() = 'service_role' OR is_staff());
@@ -500,14 +506,13 @@ SELECT cron.schedule('lgpd-face-cleanup', '0 2 * * *',
 -- ════════════════════════════════════════════════════════════════
 
 CREATE INDEX IF NOT EXISTS idx_payments_status_due ON payments (status, due_date);
-CREATE INDEX IF NOT EXISTS idx_payments_user_status ON payments (user_id, status);
+CREATE INDEX IF NOT EXISTS idx_payments_user_status2 ON payments (user_id, status);
 CREATE INDEX IF NOT EXISTS idx_subscriptions_status_end ON subscriptions (status, end_date);
 CREATE INDEX IF NOT EXISTS idx_check_ins_gym_date ON check_ins (gym_id, checked_in_at);
 CREATE INDEX IF NOT EXISTS idx_events_category_type ON events (category, event_type);
-CREATE INDEX IF NOT EXISTS idx_events_aggregate ON events (aggregate_type, aggregate_id);
 CREATE INDEX IF NOT EXISTS idx_class_bookings_schedule ON class_bookings (class_schedule_id, status);
 CREATE INDEX IF NOT EXISTS idx_notifications_user_read ON notifications (user_id, read_at);
-CREATE INDEX IF NOT EXISTS idx_workout_sessions_user ON workout_sessions (user_id, started_at);
+CREATE INDEX IF NOT EXISTS idx_workout_sessions_user2 ON workout_sessions (user_id, started_at);
 CREATE INDEX IF NOT EXISTS idx_controlid_event_log_device ON controlid_event_log (device_id, created_at);
 
 -- ════════════════════════════════════════════════════════════════
