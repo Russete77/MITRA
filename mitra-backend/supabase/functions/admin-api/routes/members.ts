@@ -276,7 +276,7 @@ export async function handleMembers(ctx: RouteContext): Promise<Response> {
         subscriptions(*, plans(*), home_gym:gyms(*)),
         check_ins(id, checked_in_at, gym:gyms(name), duration_minutes),
         payments(id, amount, status, due_date, method, paid_at),
-        physical_assessments(*, assessed_by:profiles!physical_assessments_assessed_by_fkey(full_name)),
+        physical_assessments!physical_assessments_user_id_fkey(*, assessed_by:profiles!physical_assessments_assessed_by_fkey(full_name)),
         user_face_data(*, gym:gyms(name))
       `
       )

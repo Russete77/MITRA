@@ -17,6 +17,25 @@ export async function handleStudents(ctx: RouteContext): Promise<Response> {
 
   const studentId = action;
 
+  // ── GET /students → lista de alunos da org (dropdowns do training-plans) ──
+  if (action === "index" && method === "GET") {
+    const { data, error } = await supabase
+      .from("profiles")
+      .select("id, full_name, avatar_url")
+      .eq("organization_id", profile.organization_id)
+      .eq("role", "student")
+      .order("full_name", { ascending: true });
+
+    if (error) return jsonResponse({ error: error.message }, 400, corsOpts);
+
+    const students = (data || []).map((s: any) => ({
+      id: s.id,
+      name: s.full_name,
+      avatar: s.avatar_url ?? undefined,
+    }));
+    return jsonResponse(students, 200, corsOpts);
+  }
+
   // ── GET /students/{id}/training-overview ────────────────────────────────
   if (subAction === "training-overview" && method === "GET") {
     // Get student profile

@@ -84,7 +84,7 @@ DECLARE
   v_job RECORD;
 BEGIN
   SELECT * INTO v_job FROM job_queue WHERE id = p_job_id;
-  IF v_job IS NULL THEN RETURN; END IF;
+  IF NOT FOUND THEN RETURN; END IF;
 
   IF p_success THEN
     UPDATE job_queue SET status = 'completed', completed_at = NOW() WHERE id = p_job_id;

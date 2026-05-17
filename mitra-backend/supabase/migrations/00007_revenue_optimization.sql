@@ -7,27 +7,8 @@
 -- 1. Occupancy Prediction (Historical Averages by Hour/Day)
 -- ============================================================================
 
--- Materialized view: average occupancy by hour and day of week
-CREATE MATERIALIZED VIEW IF NOT EXISTS occupancy_predictions AS
-SELECT
-  ci.gym_id,
-  g.name AS gym_name,
-  EXTRACT(DOW FROM ci.checked_in_at)::INTEGER AS day_of_week,
-  EXTRACT(HOUR FROM ci.checked_in_at)::INTEGER AS hour,
-  COUNT(*)::INTEGER AS total_checkins,
-  COUNT(DISTINCT ci.checked_in_at::DATE)::INTEGER AS total_days,
-  ROUND(COUNT(*)::NUMERIC / NULLIF(COUNT(DISTINCT ci.checked_in_at::DATE), 0), 1)::NUMERIC AS avg_checkins,
-  PERCENTILE_CONT(0.9) WITHIN GROUP (ORDER BY daily_counts.daily_count)::INTEGER AS peak_estimate
-FROM check_ins ci
-JOIN gyms g ON g.id = ci.gym_id
-WHERE ci.checked_in_at >= NOW() - INTERVAL '90 days'
-GROUP BY ci.gym_id, g.name, EXTRACT(DOW FROM ci.checked_in_at), EXTRACT(HOUR FROM ci.checked_in_at);
-
--- Can't use PERCENTILE_CONT with simple GROUP BY on raw rows easily.
--- Let's use a simpler approach:
-
-DROP MATERIALIZED VIEW IF EXISTS occupancy_predictions;
-
+-- Materialized view: average occupancy by hour and day of week (P75 estimate).
+-- PERCENTILE_CONT é calculado por dia/hora a partir de contagens diárias.
 CREATE MATERIALIZED VIEW occupancy_predictions AS
 WITH daily_hourly AS (
   SELECT
@@ -48,7 +29,7 @@ SELECT
   COUNT(DISTINCT dh.checkin_date)::INTEGER AS sample_days,
   ROUND(AVG(dh.checkin_count), 1)::NUMERIC AS avg_checkins,
   MAX(dh.checkin_count)::INTEGER AS peak_checkins,
-  ROUND(PERCENTILE_CONT(0.75) WITHIN GROUP (ORDER BY dh.checkin_count), 0)::INTEGER AS p75_checkins
+  ROUND(PERCENTILE_CONT(0.75) WITHIN GROUP (ORDER BY dh.checkin_count)::NUMERIC, 0)::INTEGER AS p75_checkins
 FROM daily_hourly dh
 JOIN gyms g ON g.id = dh.gym_id
 GROUP BY dh.gym_id, g.name, dh.day_of_week, dh.hour;
@@ -115,7 +96,7 @@ BEGIN
   WHERE s.user_id = p_user_id AND s.status = 'active'
   LIMIT 1;
 
-  IF v_sub IS NULL THEN RETURN; END IF;
+  IF NOT FOUND THEN RETURN; END IF;
 
   -- Count check-ins last 30 days
   SELECT COUNT(*) INTO v_checkins_30d
@@ -247,7 +228,7 @@ DECLARE
   v_count INTEGER;
 BEGIN
   SELECT * INTO v_campaign FROM churn_campaigns WHERE id = p_campaign_id;
-  IF v_campaign IS NULL THEN RETURN 0; END IF;
+  IF NOT FOUND THEN RETURN 0; END IF;
 
   INSERT INTO churn_campaign_targets (campaign_id, user_id, risk_score)
   SELECT p_campaign_id, crs.user_id, crs.churn_score

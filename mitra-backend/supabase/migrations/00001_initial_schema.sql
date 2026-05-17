@@ -753,7 +753,7 @@ DECLARE
 BEGIN
   -- Buscar usuário pelo controlid_user_id
   SELECT * INTO v_user FROM profiles WHERE controlid_user_id = p_controlid_user_id;
-  IF v_user IS NULL THEN
+  IF NOT FOUND THEN
     RETURN jsonb_build_object('authorized', FALSE, 'reason', 'user_not_found');
   END IF;
 
@@ -761,7 +761,7 @@ BEGIN
   SELECT * INTO v_sub FROM subscriptions
     WHERE user_id = v_user.id AND status = 'active'
     ORDER BY created_at DESC LIMIT 1;
-  IF v_sub IS NULL THEN
+  IF NOT FOUND THEN
     RETURN jsonb_build_object('authorized', FALSE, 'reason', 'no_active_subscription', 'user_id', v_user.id, 'user_name', v_user.full_name);
   END IF;
 
