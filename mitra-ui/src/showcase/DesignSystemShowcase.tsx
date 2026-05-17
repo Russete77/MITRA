@@ -21,6 +21,8 @@ import { Card } from "../components/Card";
 import { Badge } from "../components/Badge";
 import { Avatar } from "../components/Avatar";
 import { Typography } from "../components/Typography";
+import { Icon } from "../components/Icon";
+import { MitraMark } from "../components/MitraMark";
 import { Toast } from "../components/Toast";
 import { Modal } from "../components/Modal";
 import { Alert } from "../components/Alert";
@@ -80,6 +82,35 @@ function ColorSwatch({ name, hex }: { name: string; hex: string }) {
   );
 }
 
+const brandStyles = StyleSheet.create({
+  iconRow: {
+    flexDirection: "row",
+    gap: spacing.lg,
+    alignItems: "center",
+    flexWrap: "wrap",
+  },
+  swatchRow: {
+    flexDirection: "row",
+    gap: spacing.md,
+  },
+  swatchItem: {
+    alignItems: "center",
+    gap: spacing.xs,
+  },
+  swatch: {
+    width: 48,
+    height: 48,
+    borderWidth: 1,
+    borderColor: colors.ink10,
+  },
+  swatchLabel: {
+    fontFamily: typography.caption.fontFamily,
+    fontSize: 11,
+    color: colors.ink50,
+    textAlign: "center",
+  },
+});
+
 // ── Showcase ────────────────────────────────────────────────────────────────
 
 export function DesignSystemShowcase() {
@@ -93,6 +124,35 @@ export function DesignSystemShowcase() {
     >
       <Text style={styles.header}>MITRA Design System</Text>
       <Text style={styles.subheader}>Conforme Documento Técnico v4.0</Text>
+
+      {/* ── Marca MITRA (F0) ── */}
+      <Section title="Marca MITRA (F0)">
+        <MitraMark size={40} />
+
+        <View style={brandStyles.iconRow}>
+          <Icon name="home" size={28} />
+          <Icon name="dumbbell" size={28} />
+          <Icon name="qr" size={28} />
+          <Icon name="flame" size={28} />
+          <Icon name="trophy" size={28} />
+          <Icon name="message" size={28} />
+        </View>
+
+        <View style={brandStyles.swatchRow}>
+          <View style={brandStyles.swatchItem}>
+            <View style={[brandStyles.swatch, { backgroundColor: colors.yellow }]} />
+            <Text style={brandStyles.swatchLabel}>yellow{"\n"}{colors.yellow}</Text>
+          </View>
+          <View style={brandStyles.swatchItem}>
+            <View style={[brandStyles.swatch, { backgroundColor: colors.ink }]} />
+            <Text style={brandStyles.swatchLabel}>ink{"\n"}{colors.ink}</Text>
+          </View>
+          <View style={brandStyles.swatchItem}>
+            <View style={[brandStyles.swatch, { backgroundColor: colors.paper }]} />
+            <Text style={brandStyles.swatchLabel}>paper{"\n"}{colors.paper}</Text>
+          </View>
+        </View>
+      </Section>
 
       {/* ── Cores ── */}
       <Section title="Cores (Tabela 26)">
