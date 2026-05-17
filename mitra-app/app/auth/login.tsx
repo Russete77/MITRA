@@ -164,7 +164,7 @@ export default function LoginScreen() {
                   showPassword ? "Ocultar senha" : "Mostrar senha"
                 }
               >
-                <Icon name="eye" size={20} color={colors.ink50} />
+                <Icon name="eye" size={20} color={showPassword ? colors.ink : colors.ink50} />
               </Pressable>
             </View>
           </View>
@@ -243,7 +243,7 @@ export default function LoginScreen() {
             <Pressable
               style={styles.footer}
               accessibilityRole="button"
-              accessibilityLabel="Criar conta"
+              accessibilityLabel="Não tem conta? Criar agora"
               hitSlop={8}
             >
               <Typography variant="body" color={colors.ink70} align="center">
