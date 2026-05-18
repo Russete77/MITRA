@@ -3,7 +3,7 @@
 // ============================================================================
 "use client";
 
-import { useEffect, useState, useCallback, useRef } from "react";
+import { useEffect, useState, useCallback, useRef, useMemo } from "react";
 import { PageHeader } from "@/components/layout/PageHeader";
 import {
   listThreads,
@@ -12,10 +12,26 @@ import {
   markRead,
   subscribeThread,
   mergeIncoming,
+  signedImageUrl,
   type AdminThread,
   type ChatMessage,
 } from "@/lib/messaging";
 import { Search, Send } from "lucide-react";
+
+function MessageImage({ path }: { path: string }) {
+  const [url, setUrl] = useState<string | null>(null);
+  useEffect(() => {
+    let active = true;
+    signedImageUrl(path).then((u) => {
+      if (active) setUrl(u);
+    });
+    return () => {
+      active = false;
+    };
+  }, [path]);
+  if (!url) return <span className="text-xs opacity-60">carregando imagem…</span>;
+  return <img src={url} alt="imagem" className="max-w-full rounded" />;
+}
 
 export default function MessagesPage() {
   const [threads, setThreads] = useState<AdminThread[]>([]);
@@ -27,8 +43,16 @@ export default function MessagesPage() {
   const endRef = useRef<HTMLDivElement>(null);
 
   const refreshThreads = useCallback(async () => {
-    setThreads(await listThreads(q));
-  }, [q]);
+    setThreads(await listThreads());
+  }, []);
+
+  const visibleThreads = useMemo(
+    () =>
+      threads.filter((t) =>
+        (t.student?.full_name || "").toLowerCase().includes(q.toLowerCase()),
+      ),
+    [threads, q],
+  );
 
   useEffect(() => {
     refreshThreads();
@@ -45,10 +69,10 @@ export default function MessagesPage() {
     if (!active) return;
     const unsub = subscribeThread(active.id, (m) => {
       setMessages((prev) => mergeIncoming(prev, [m]));
-      markRead(active.id);
+      if (m.sender_role !== "staff") markRead(active.id);
     });
     return unsub;
-  }, [active]);
+  }, [active?.id]);
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -79,7 +103,7 @@ export default function MessagesPage() {
             />
           </div>
           <div className="flex-1 overflow-y-auto">
-            {threads.map((t) => (
+            {visibleThreads.map((t) => (
               <button
                 key={t.id}
                 onClick={() => openThread(t)}
@@ -102,7 +126,7 @@ export default function MessagesPage() {
                 </p>
               </button>
             ))}
-            {threads.length === 0 && (
+            {visibleThreads.length === 0 && (
               <p className="p-4 text-sm text-gray-400">Nenhuma conversa.</p>
             )}
           </div>
@@ -130,7 +154,11 @@ export default function MessagesPage() {
                           : "bg-gray-100 text-black"
                       }`}
                     >
-                      {m.body}
+                      {m.attachment_path && m.attachment_type === "image" ? (
+                        <MessageImage path={m.attachment_path} />
+                      ) : (
+                        m.body
+                      )}
                     </div>
                   </div>
                 ))}
