@@ -17,6 +17,7 @@ import {
   Brain,
   Bell,
   LogOut,
+  MessageSquare,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/useAuth";
@@ -30,6 +31,7 @@ const NAV_ITEMS = [
   { href: "/devices", label: "Dispositivos", icon: Cpu },
   { href: "/workouts", label: "Templates", icon: Dumbbell },
   { href: "/training-plans", label: "Planos de Treino", icon: ClipboardList },
+  { href: "/messages", label: "Mensagens", icon: MessageSquare },
 ];
 
 export function Sidebar() {

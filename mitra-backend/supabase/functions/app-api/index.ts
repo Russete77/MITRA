@@ -33,6 +33,7 @@ import { handlePayments } from "./routes/payments.ts";
 import { handleNotifications } from "./routes/notifications.ts";
 import { handleAssessments } from "./routes/assessments.ts";
 import { handleAiCoach } from "./routes/ai-coach.ts";
+import { handleMessages } from "./routes/messages.ts";
 
 import { RouteContext } from "./routes/_types.ts";
 
@@ -97,6 +98,7 @@ serve(async (req: Request) => {
     else if (resource === "notifications") response = await handleNotifications(ctx);
     else if (resource === "assessments") response = await handleAssessments(ctx);
     else if (resource === "ai-coach") response = await handleAiCoach(ctx);
+    else if (resource === "messages") response = await handleMessages(ctx);
     else response = notFound("Not found");
 
     // Add CORS headers to response

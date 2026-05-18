@@ -68,6 +68,7 @@ function RootNavigator() {
       >
         <Stack.Screen name="auth" options={{ headerShown: false }} />
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="chat/[kind]" options={{ headerShown: false }} />
         <Stack.Screen
           name="settings"
           options={{

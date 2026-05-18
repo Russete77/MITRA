@@ -33,6 +33,7 @@ import { handleStudents } from "./routes/students.ts";
 import { handleInstructor } from "./routes/instructor.ts";
 import { handleReports } from "./routes/reports.ts";
 import { handleChurn } from "./routes/churn.ts";
+import { handleMessages } from "./routes/messages.ts";
 
 import type { RouteContext } from "./routes/_types.ts";
 
@@ -71,7 +72,13 @@ serve(async (req: Request) => {
       .eq("id", user.id)
       .single();
 
-    if (!profile || !STAFF_ROLES.includes(profile.role)) {
+    const earlyParts = url.pathname.replace("/admin-api/", "").split("/");
+    const earlyResource = earlyParts[0];
+    const roleAllowed =
+      profile &&
+      (STAFF_ROLES.includes(profile.role) ||
+        (profile.role === "instructor" && earlyResource === "messages"));
+    if (!roleAllowed) {
       return forbidden("Insufficient permissions", {
         corsProfile: "admin",
         requestOrigin: req.headers.get("Origin"),
@@ -112,6 +119,7 @@ serve(async (req: Request) => {
     if (resource === "instructor") return handleInstructor(ctx);
     if (resource === "reports") return handleReports(ctx);
     if (resource === "churn") return handleChurn(ctx);
+    if (resource === "messages") return handleMessages(ctx);
 
     return notFound("Resource not found", {
       corsProfile: "admin",
