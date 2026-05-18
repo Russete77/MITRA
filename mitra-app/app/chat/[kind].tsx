@@ -1,7 +1,7 @@
 // ============================================================================
 // MITRA App — Tela: Chat (coach | support) — modelo pool da unidade
 // ============================================================================
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef, memo } from "react";
 import {
   View,
   StyleSheet,
@@ -13,18 +13,37 @@ import {
   Image,
   ActivityIndicator,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { useLocalSearchParams, router } from "expo-router";
 import * as ImagePicker from "expo-image-picker";
 import { Typography, Icon, colors, spacing } from "@mitra/ui";
 import { useChat } from "@/hooks/useChat";
 import { signedImageUrl, type ChatMessage, type ThreadKind } from "@/lib/messaging";
 
-function Bubble({ m }: { m: ChatMessage }) {
+const Bubble = memo(function Bubble({
+  m,
+  cache,
+}: {
+  m: ChatMessage;
+  cache: React.MutableRefObject<Record<string, string>>;
+}) {
   const mine = m.sender_role === "student";
-  const [imgUrl, setImgUrl] = useState<string | null>(null);
+  const [imgUrl, setImgUrl] = useState<string | null>(
+    m.attachment_path ? cache.current[m.attachment_path] ?? null : null,
+  );
   useEffect(() => {
-    if (m.attachment_path) signedImageUrl(m.attachment_path).then(setImgUrl);
+    const p = m.attachment_path;
+    if (!p) return;
+    if (cache.current[p]) {
+      setImgUrl(cache.current[p]);
+      return;
+    }
+    signedImageUrl(p).then((u) => {
+      if (u) {
+        cache.current[p] = u;
+        setImgUrl(u);
+      }
+    });
   }, [m.attachment_path]);
   return (
     <View style={[styles.bubbleRow, mine ? styles.rowMine : styles.rowTheirs]}>
@@ -38,13 +57,16 @@ function Bubble({ m }: { m: ChatMessage }) {
       </View>
     </View>
   );
-}
+});
 
 export default function ChatScreen() {
   const params = useLocalSearchParams<{ kind: string }>();
   const kind: ThreadKind = params.kind === "support" ? "support" : "coach";
   const { messages, loading, sending, send, sendImage } = useChat(kind);
   const [text, setText] = useState("");
+  const listRef = useRef<FlatList<ChatMessage>>(null);
+  const urlCache = useRef<Record<string, string>>({});
+  const insets = useSafeAreaInsets();
 
   const title = kind === "coach" ? "Seu coach" : "Suporte";
 
@@ -63,7 +85,7 @@ export default function ChatScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.safe} edges={["top", "bottom"]}>
+    <SafeAreaView style={styles.safe} edges={["top"]}>
       <View style={styles.header}>
         <Pressable
           onPress={() => router.back()}
@@ -86,13 +108,15 @@ export default function ChatScreen() {
       ) : (
         <KeyboardAvoidingView
           style={styles.flex}
-          behavior={Platform.OS === "ios" ? "padding" : undefined}
+          behavior={Platform.OS === "ios" ? "padding" : "height"}
         >
           <FlatList
+            ref={listRef}
             data={messages}
             keyExtractor={(m) => m.id}
-            renderItem={({ item }) => <Bubble m={item} />}
+            renderItem={({ item }) => <Bubble m={item} cache={urlCache} />}
             contentContainerStyle={styles.list}
+            onContentSizeChange={() => listRef.current?.scrollToEnd({ animated: true })}
             ListEmptyComponent={
               <View style={styles.center}>
                 <Typography variant="body" color={colors.ink50} align="center">
@@ -101,7 +125,7 @@ export default function ChatScreen() {
               </View>
             }
           />
-          <View style={styles.inputBar}>
+          <View style={[styles.inputBar, { paddingBottom: insets.bottom + spacing.md }]}>
             <Pressable
               onPress={pickImage}
               hitSlop={8}
