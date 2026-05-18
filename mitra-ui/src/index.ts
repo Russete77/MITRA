@@ -46,6 +46,9 @@ export type { TypographyProps } from "./components/Typography";
 export { Icon } from "./components/Icon";
 export type { IconProps, IconName } from "./components/Icon";
 
+export { LineChart, BarChart } from "./components/Chart";
+export type { LineChartProps, BarChartProps } from "./components/Chart";
+
 export { MitraMark } from "./components/MitraMark";
 export type { MitraMarkProps } from "./components/MitraMark";
 
