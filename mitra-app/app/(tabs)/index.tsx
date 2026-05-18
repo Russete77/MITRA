@@ -8,7 +8,6 @@ import {
   RefreshControl,
   Pressable,
   ActivityIndicator,
-  Alert,
 } from "react-native";
 import { useState, useCallback } from "react";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -17,6 +16,7 @@ import { useProfile } from "@/hooks/useProfile";
 import { useCheckins } from "@/hooks/useCheckins";
 import { useWorkout } from "@/hooks/useWorkout";
 import { useClasses } from "@/hooks/useClasses";
+import { useThreads } from "@/hooks/useThreads";
 import {
   Button,
   Typography,
@@ -72,6 +72,8 @@ export default function HomeScreen() {
     heroPlan?.exercises?.length ??
     0;
   const hasHero = heroPlan !== null;
+
+  const { coach: coachThread } = useThreads();
 
   const visibleSchedules = schedules.slice(0, 5);
   const hasSchedules = schedules.length > 0;
@@ -212,22 +214,39 @@ export default function HomeScreen() {
         </View>
 
         {/* ── Coach card ──────────────────────────────────────── */}
-        <View style={styles.coachCard}>
-          <Typography variant="h2" color={colors.ink} style={styles.coachHeading}>
-            Seu coach
+        <Pressable
+          style={styles.coachCard}
+          onPress={() => router.push({ pathname: "/chat/[kind]", params: { kind: "coach" } })}
+          accessibilityRole="button"
+          accessibilityLabel="Abrir conversa com o coach"
+        >
+          <View style={styles.coachHeaderRow}>
+            <Typography variant="h2" color={colors.ink} style={styles.coachHeading}>
+              Seu coach
+            </Typography>
+            {coachThread && coachThread.unread > 0 && (
+              <View style={styles.coachBadge}>
+                <Typography variant="label" color={colors.white}>
+                  {coachThread.unread}
+                </Typography>
+              </View>
+            )}
+          </View>
+          <Typography
+            variant="body"
+            color={colors.ink70}
+            style={styles.coachBody}
+            numberOfLines={1}
+          >
+            {coachThread?.last_message_preview || "Fale com seu coach quando quiser."}
           </Typography>
-          <Typography variant="body" color={colors.ink70} style={styles.coachBody}>
-            Acompanhamento e mensagens chegam em breve.
-          </Typography>
-          <Button
-            title="Falar com o coach"
-            variant="secondary"
-            disabled
-            onPress={() => Alert.alert("Coach", "Em breve")}
-            accessibilityLabel="Falar com o coach"
-            style={styles.coachBtn}
-          />
-        </View>
+          <View style={styles.coachCta}>
+            <Typography variant="label" color={colors.ink}>
+              ABRIR CONVERSA
+            </Typography>
+            <Icon name="arrow" size={16} color={colors.ink} />
+          </View>
+        </Pressable>
 
         {/* ── Aulas da semana ─────────────────────────────────── */}
         {hasSchedules && (
@@ -384,8 +403,25 @@ const styles = StyleSheet.create({
     marginBottom: spacing.lg,
     lineHeight: 22,
   },
-  coachBtn: {
-    // disabled button from Button component
+  coachHeaderRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  coachBadge: {
+    backgroundColor: colors.ink,
+    minWidth: 22,
+    height: 22,
+    borderRadius: 11,
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: 6,
+  },
+  coachCta: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.xs,
+    marginTop: spacing.sm,
   },
 
   // Classes section
