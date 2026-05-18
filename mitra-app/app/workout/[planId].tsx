@@ -25,6 +25,7 @@ export default function WorkoutDetailScreen() {
     const dayId = plan.days && plan.days.length > 0 ? plan.days[0].id : undefined;
     const sessionId = await startWorkout(plan.id, dayId);
     if (sessionId) {
+      // TODO(AA1a-T3): remover o cast quando a rota /workout/live for registrada
       router.push({
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         pathname: "/workout/live" as any,
@@ -93,8 +94,7 @@ export default function WorkoutDetailScreen() {
         <View style={styles.listHeaderRow}>
           <Typography variant="label" color={colors.ink50}>EXERCÍCIOS</Typography>
           <Pressable
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            onPress={() => router.push("/chat/coach" as any)}
+            onPress={() => router.push({ pathname: "/chat/[kind]", params: { kind: "coach" } })}
             hitSlop={8}
             accessibilityRole="button"
             accessibilityLabel="Pedir ajuste ao coach"
