@@ -75,3 +75,45 @@ export function uiToDifficulty(label: "Pesado" | "No ponto" | "Fácil"): Difficu
   if (label === "Fácil") return "fácil";
   return "ideal";
 }
+
+// ============================================================================
+// AA1b — Biblioteca de exercícios / histórico / PR
+// ============================================================================
+
+/** Segundos → "M:SS". Vazio quando ausente/0 (UI esconde a label). */
+export function formatDuration(seconds: number | null | undefined): string {
+  if (!seconds || seconds <= 0) return "";
+  const m = Math.floor(seconds / 60);
+  const s = Math.floor(seconds % 60);
+  return `${m}:${String(s).padStart(2, "0")}`;
+}
+
+/** Delta de PR (atual − anterior). null se faltar qualquer um dos dois. */
+export function prDelta(
+  current: number | null | undefined,
+  previous: number | null | undefined,
+): number | null {
+  if (current == null || previous == null) return null;
+  return current - previous;
+}
+
+export interface CatalogInput {
+  q: string;
+  muscle: string;
+  limit: number;
+  offset: number;
+}
+
+/** Monta os params do GET workouts/exercises (omite vazios; 'Todos' = sem filtro; limit 1..50). */
+export function buildCatalogParams(
+  input: CatalogInput,
+): Record<string, string | number> {
+  const params: Record<string, string | number> = {};
+  const q = (input.q || "").trim();
+  if (q) params.q = q;
+  const muscle = (input.muscle || "").trim();
+  if (muscle && muscle.toLowerCase() !== "todos") params.muscle_group = muscle;
+  params.limit = Math.min(50, Math.max(1, Math.floor(input.limit ?? 30)));
+  params.offset = Math.max(0, Math.floor(input.offset ?? 0));
+  return params;
+}
