@@ -3,7 +3,7 @@
 // ============================================================================
 // Lista as fichas do aluno e navega ao detalhe. Execução de treino vive em
 // app/workout/live.tsx (não mais embutida aqui).
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { View, StyleSheet, ScrollView, Pressable, RefreshControl, ActivityIndicator } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router } from "expo-router";
@@ -18,17 +18,15 @@ export default function WorkoutsScreen() {
   const [tab, setTab] = useState<Tab>("ficha");
   const [refreshing, setRefreshing] = useState(false);
 
-  const list = plans as unknown as WorkoutPlanShape[];
-
-  const onRefresh = async () => {
+  const onRefresh = useCallback(async () => {
     setRefreshing(true);
     await refresh();
     setRefreshing(false);
-  };
+  }, [refresh]);
 
   const cards = useMemo(
     () =>
-      list.map((p, i) => {
+      (plans as unknown as WorkoutPlanShape[]).map((p, i) => {
         const exs = planExercises(p);
         return {
           id: p.id,
@@ -38,14 +36,14 @@ export default function WorkoutsScreen() {
           isToday: i === 0, // 1ª ficha = treino do dia (sem campo de agenda no backend)
         };
       }),
-    [list],
+    [plans],
   );
 
   return (
     <SafeAreaView style={styles.safe} edges={["top"]}>
       <View style={styles.headerWrap}>
         <Typography variant="label" color={colors.ink50} style={styles.eyebrow}>
-          SUA FICHA · {list[0]?.name?.toUpperCase() || "—"}
+          SUA FICHA · {cards[0]?.name?.toUpperCase() || "—"}
         </Typography>
         <Typography variant="h1" color={colors.ink} style={styles.title}>Treinos</Typography>
 
@@ -53,7 +51,10 @@ export default function WorkoutsScreen() {
           {(["ficha", "explorar", "salvos"] as Tab[]).map((t) => (
             <Pressable
               key={t}
-              onPress={() => (t === "explorar" ? router.push("/exercises") : setTab(t))}
+              onPress={() => {
+                setTab(t);
+                if (t === "explorar") router.push("/exercises");
+              }}
               accessibilityRole="button"
               accessibilityLabel={t === "ficha" ? "Minha ficha" : t === "explorar" ? "Explorar" : "Salvos"}
               hitSlop={6}
