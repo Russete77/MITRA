@@ -70,6 +70,7 @@ function RootNavigator() {
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="chat/[kind]" options={{ headerShown: false }} />
         <Stack.Screen name="workout/[planId]" options={{ headerShown: false }} />
+        <Stack.Screen name="exercises/index" options={{ headerShown: false }} />
         <Stack.Screen name="workout/live" options={{ headerShown: false, gestureEnabled: false }} />
         <Stack.Screen
           name="settings"
