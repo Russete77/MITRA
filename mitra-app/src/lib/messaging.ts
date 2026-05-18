@@ -1,6 +1,7 @@
 // ============================================================================
 // MITRA App — Mensageria: tipos + chamadas ao app-api
 // ============================================================================
+import * as FileSystem from "expo-file-system/legacy";
 import { api } from "./api";
 import { supabase } from "./supabase";
 
@@ -72,6 +73,23 @@ export async function markRead(threadId: string): Promise<void> {
   await api("messages/read", { method: "POST", body: { thread_id: threadId } });
 }
 
+function base64ToUint8Array(base64: string): Uint8Array {
+  const binary = globalThis.atob
+    ? globalThis.atob(base64)
+    : Buffer.from(base64, "base64").toString("binary");
+  const len = binary.length;
+  const bytes = new Uint8Array(len);
+  for (let i = 0; i < len; i++) bytes[i] = binary.charCodeAt(i);
+  return bytes;
+}
+
+const MIME: Record<string, string> = {
+  jpg: "image/jpeg",
+  jpeg: "image/jpeg",
+  png: "image/png",
+  webp: "image/webp",
+};
+
 /** Faz sign + upload do arquivo local; retorna attachment_path ou null. */
 export async function uploadImage(threadId: string, localUri: string): Promise<string | null> {
   const ext = (localUri.split(".").pop() || "jpg").toLowerCase();
@@ -80,11 +98,15 @@ export async function uploadImage(threadId: string, localUri: string): Promise<s
     { method: "POST", body: { thread_id: threadId, ext } },
   );
   if (!signed) return null;
-  const file = await fetch(localUri);
-  const blob = await file.blob();
+  const base64 = await FileSystem.readAsStringAsync(localUri, {
+    encoding: FileSystem.EncodingType.Base64,
+  });
+  const bytes = base64ToUint8Array(base64);
   const up = await supabase.storage
     .from("message-attachments")
-    .uploadToSignedUrl(signed.attachment_path, signed.token, blob);
+    .uploadToSignedUrl(signed.attachment_path, signed.token, bytes, {
+      contentType: MIME[ext] || "image/jpeg",
+    });
   if (up.error) return null;
   return signed.attachment_path;
 }

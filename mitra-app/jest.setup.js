@@ -1,3 +1,9 @@
+// Mock expo-file-system/legacy
+jest.mock("expo-file-system/legacy", () => ({
+  readAsStringAsync: jest.fn().mockResolvedValue(""),
+  EncodingType: { Base64: "base64", UTF8: "utf8" },
+}));
+
 // Mock AsyncStorage
 jest.mock("@react-native-async-storage/async-storage", () =>
   require("@react-native-async-storage/async-storage/jest/async-storage-mock")
