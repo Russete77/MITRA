@@ -27,6 +27,8 @@ export default function WorkoutLiveScreen() {
   const [sets, setSets] = useState<Record<number, SetEntry[]>>({});
   const [restLeft, setRestLeft] = useState(0);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const concludingRef = useRef(false);
+  const [concluding, setConcluding] = useState(false);
 
   const current = exercises[exIdx];
 
@@ -81,36 +83,44 @@ export default function WorkoutLiveScreen() {
     }));
 
   const concludeSet = async () => {
+    if (concludingRef.current) return;
     const i = activeSet;
     const s = exSets[i];
     if (!s || s.done) return;
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    patchSet(i, { done: true });
-    await logSet(
-      String(sessionId),
-      current.exercise_id,
-      i + 1,
-      s.reps,
-      s.kg,
-      "ideal",
-    );
-    const allDone = exSets.every((x, idx) => (idx === i ? true : x.done));
-    if (allDone) {
-      if (exIdx < exercises.length - 1) {
-        setExIdx((n) => n + 1);
-        setRestLeft(0);
+    concludingRef.current = true;
+    setConcluding(true);
+    try {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+      patchSet(i, { done: true });
+      await logSet(
+        String(sessionId),
+        current.exercise_id,
+        i + 1,
+        s.reps,
+        s.kg,
+        "ideal",
+      );
+      const allDone = exSets.every((x, idx) => (idx === i ? true : x.done));
+      if (allDone) {
+        if (exIdx < exercises.length - 1) {
+          setExIdx((n) => n + 1);
+          setRestLeft(0);
+        } else {
+          const total = exercises.length;
+          await finishWorkout(String(sessionId), total);
+          // TODO(AA1a-T4): remover o cast quando a rota /workout/complete for registrada
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          router.replace({
+            pathname: "/workout/complete",
+            params: { sessionId: String(sessionId), planName: plan?.name ?? "", total: String(total) },
+          } as any);
+        }
       } else {
-        const total = exercises.length;
-        await finishWorkout(String(sessionId), total);
-        // TODO(AA1a-T4): remover o cast quando a rota /workout/complete for registrada
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        router.replace({
-          pathname: "/workout/complete",
-          params: { sessionId: String(sessionId), planName: plan?.name ?? "", total: String(total) },
-        } as any);
+        setRestLeft(current.rest_seconds || 60);
       }
-    } else {
-      setRestLeft(current.rest_seconds || 60);
+    } finally {
+      concludingRef.current = false;
+      setConcluding(false);
     }
   };
 
@@ -232,6 +242,7 @@ export default function WorkoutLiveScreen() {
           rightIcon={<Icon name="check" size={18} color={colors.ink} />}
           accessibilityLabel="Concluir série"
           style={styles.concludeBtn}
+          disabled={concluding}
         />
       </View>
     </SafeAreaView>
