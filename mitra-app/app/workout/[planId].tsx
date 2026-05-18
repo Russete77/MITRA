@@ -25,10 +25,8 @@ export default function WorkoutDetailScreen() {
     const dayId = plan.days && plan.days.length > 0 ? plan.days[0].id : undefined;
     const sessionId = await startWorkout(plan.id, dayId);
     if (sessionId) {
-      // TODO(AA1a-T3): remover o cast quando a rota /workout/live for registrada
       router.push({
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        pathname: "/workout/live" as any,
+        pathname: "/workout/live",
         params: { sessionId, planId: plan.id },
       });
     }

@@ -2,7 +2,7 @@
 // MITRA App — Tela: Treino em Execução (design-ref #11)
 // ============================================================================
 import { useMemo, useState, useEffect, useRef } from "react";
-import { View, StyleSheet, Pressable, ScrollView, TextInput } from "react-native";
+import { View, StyleSheet, Pressable, ScrollView, TextInput, ActivityIndicator } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Image } from "expo-image";
 import { useLocalSearchParams, router } from "expo-router";
@@ -15,7 +15,7 @@ interface SetEntry { reps: number; kg: number; done: boolean }
 
 export default function WorkoutLiveScreen() {
   const { sessionId, planId } = useLocalSearchParams<{ sessionId: string; planId: string }>();
-  const { plans, logSet, finishWorkout } = useWorkout();
+  const { plans, loading, logSet, finishWorkout } = useWorkout();
 
   const plan = useMemo(
     () => (plans as unknown as WorkoutPlanShape[]).find((p) => p.id === planId) || null,
@@ -57,6 +57,18 @@ export default function WorkoutLiveScreen() {
       if (timerRef.current) clearInterval(timerRef.current);
     };
   }, [restLeft]);
+
+  // Cache da ficha ainda carregando (deep-link frio / cache evicted): não
+  // mostrar o dead-end "sem exercícios" numa sessão que já foi iniciada.
+  if (!current && loading && !plan) {
+    return (
+      <SafeAreaView style={styles.safe} edges={["top", "bottom"]}>
+        <View style={styles.center}>
+          <ActivityIndicator color={colors.white} />
+        </View>
+      </SafeAreaView>
+    );
+  }
 
   if (!current) {
     return (
@@ -108,12 +120,10 @@ export default function WorkoutLiveScreen() {
         } else {
           const total = exercises.length;
           await finishWorkout(String(sessionId), total);
-          // TODO(AA1a-T4): remover o cast quando a rota /workout/complete for registrada
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
           router.replace({
             pathname: "/workout/complete",
             params: { sessionId: String(sessionId), planName: plan?.name ?? "", total: String(total) },
-          } as any);
+          });
         }
       } else {
         setRestLeft(current.rest_seconds || 60);

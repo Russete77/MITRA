@@ -245,7 +245,9 @@ export function useWorkout() {
     async (sessionId: string, totalDone: number, difficulty?: "fácil" | "ideal" | "difícil") => {
       const body: Record<string, unknown> = {
         session_id: sessionId,
-        exercises_done: totalDone,
+        // backend (workouts/complete) lê `exercises_completed` — manter o nome
+        // do campo alinhado ou a contagem é persistida como null/0.
+        exercises_completed: totalDone,
       };
       if (difficulty) body.overall_difficulty = difficulty;
       await finishWorkoutMutation.mutateAsync({
