@@ -71,7 +71,8 @@ export async function handleMessages(ctx: RouteContext): Promise<Response> {
   if (action === "list" && method === "GET") {
     const threadId = url.searchParams.get("thread_id") || "";
     const before = url.searchParams.get("before");
-    const limit = Math.min(parseInt(url.searchParams.get("limit") || "30"), 50);
+    const rawLimit = parseInt(url.searchParams.get("limit") || "30");
+    const limit = Math.min(isNaN(rawLimit) ? 30 : rawLimit, 50);
     if (!(await staffThread(ctx, threadId))) return forbidden("Sem acesso ao thread");
     let qy = supabase
       .from("messages")

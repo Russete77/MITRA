@@ -37,6 +37,7 @@ export async function handleMessages(ctx: RouteContext): Promise<Response> {
       .select("id, kind, last_message_at, last_message_preview, student_last_read_at")
       .eq("student_id", userId);
     const result = [];
+    // máx. 2 threads por aluno (UNIQUE student_id,kind) → loop limitado
     for (const t of threads || []) {
       const { count } = await supabase
         .from("messages")
@@ -85,7 +86,8 @@ export async function handleMessages(ctx: RouteContext): Promise<Response> {
   if (action === "list" && method === "GET") {
     const threadId = url.searchParams.get("thread_id") || "";
     const before = url.searchParams.get("before");
-    const limit = Math.min(parseInt(url.searchParams.get("limit") || "30"), 50);
+    const rawLimit = parseInt(url.searchParams.get("limit") || "30");
+    const limit = Math.min(isNaN(rawLimit) ? 30 : rawLimit, 50);
     const own = await ensureStudentOwnsThread(ctx, threadId);
     if (!own.ok) return forbidden("Sem acesso ao thread");
     let q = supabase

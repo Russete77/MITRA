@@ -48,6 +48,7 @@ export default function HomeScreen() {
   const { stats, loading: checkinsLoading, refresh: refreshCheckins } = useCheckins();
   const { plans, loading: workoutLoading, refresh: refreshWorkout } = useWorkout();
   const { schedules, loading: classesLoading, refresh: refreshClasses } = useClasses();
+  const { coach: coachThread, refresh: refreshThreads } = useThreads();
 
   const [refreshing, setRefreshing] = useState(false);
 
@@ -58,9 +59,10 @@ export default function HomeScreen() {
       refreshCheckins(),
       refreshWorkout(),
       refreshClasses(),
+      refreshThreads(),
     ]);
     setRefreshing(false);
-  }, [refetchProfile, refreshCheckins, refreshWorkout, refreshClasses]);
+  }, [refetchProfile, refreshCheckins, refreshWorkout, refreshClasses, refreshThreads]);
 
   // Derived values
   const firstName = profile?.full_name?.split(" ")[0] ?? "Atleta";
@@ -72,8 +74,6 @@ export default function HomeScreen() {
     heroPlan?.exercises?.length ??
     0;
   const hasHero = heroPlan !== null;
-
-  const { coach: coachThread } = useThreads();
 
   const visibleSchedules = schedules.slice(0, 5);
   const hasSchedules = schedules.length > 0;
@@ -408,6 +408,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
   },
+  // badge de notificação arredondado — exceção intencional ao DS quadrado
   coachBadge: {
     backgroundColor: colors.ink,
     minWidth: 22,
