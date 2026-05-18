@@ -247,6 +247,35 @@ export async function handleWorkouts(ctx: RouteContext): Promise<Response> {
     const body = await req.json();
     const { session_id, exercises_completed, rating, notes, overall_difficulty } = body;
 
+    // Fetch existing session to determine if already completed (idempotency guard)
+    const { data: existing } = await supabase
+      .from("workout_sessions")
+      .select("completed_at, started_at, exercises_completed")
+      .eq("id", session_id)
+      .eq("user_id", userId)
+      .single();
+
+    if (!existing) {
+      return jsonResponse({ error: "Session not found" }, 404);
+    }
+
+    // ── Already completed: only update mutable feedback fields ────────────
+    if (existing.completed_at) {
+      const patch: Record<string, unknown> = {};
+      if (overall_difficulty !== undefined) patch.overall_difficulty = overall_difficulty;
+      if (rating !== undefined) patch.rating = rating;
+      if (notes !== undefined) patch.notes = notes;
+      const { data: session } = await supabase
+        .from("workout_sessions")
+        .update(patch)
+        .eq("id", session_id)
+        .eq("user_id", userId)
+        .select()
+        .single();
+      return jsonResponse({ ok: true, session });
+    }
+
+    // ── First completion: set completed_at, duration, exercises, metrics ──
     const { data: session } = await supabase
       .from("workout_sessions")
       .update({

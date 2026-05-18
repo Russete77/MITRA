@@ -1,7 +1,7 @@
 // ============================================================================
 // MITRA App — Tela: Treino Finalizado (design-ref #12)
 // ============================================================================
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { View, StyleSheet, ScrollView, Pressable } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams, router } from "expo-router";
@@ -19,6 +19,7 @@ export default function WorkoutCompleteScreen() {
   }>();
   const [stat, setStat] = useState<SessionStat | null>(null);
   const [picked, setPicked] = useState<(typeof DIFF_LABELS)[number] | null>(null);
+  const postingRef = useRef(false);
 
   useEffect(() => {
     let active = true;
@@ -36,11 +37,17 @@ export default function WorkoutCompleteScreen() {
   }, [sessionId]);
 
   const onDifficulty = async (label: (typeof DIFF_LABELS)[number]) => {
+    if (postingRef.current) return;
+    postingRef.current = true;
     setPicked(label);
-    await api("workouts/complete", {
-      method: "POST",
-      body: { session_id: sessionId, overall_difficulty: uiToDifficulty(label) },
-    });
+    try {
+      await api("workouts/complete", {
+        method: "POST",
+        body: { session_id: sessionId, overall_difficulty: uiToDifficulty(label) },
+      });
+    } finally {
+      postingRef.current = false;
+    }
   };
 
   const mins = stat?.duration_minutes ?? null;
