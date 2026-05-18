@@ -27,4 +27,13 @@ describe("Chart smoke", () => {
   it("BarChart vazio não quebra", () => {
     act(() => { renderer.create(<BarChart data={[]} />); });
   });
+
+  it("BarChart renderiza um Rect por valor (sem overflow de contagem)", () => {
+    const data = [3, 7, 1, 9, 2, 5];
+    let tree: any;
+    act(() => { tree = renderer.create(<BarChart data={data} />); });
+    const json: any = tree.toJSON();
+    const rects = JSON.stringify(json).match(/"type":"rect"/g) || [];
+    expect(rects.length).toBe(data.length);
+  });
 });

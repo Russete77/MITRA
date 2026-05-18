@@ -23,14 +23,15 @@ export function BarChart({
   const w = width - pad * 2;
   const h = height - pad * 2;
   const max = Math.max(...data) || 1;
-  const gap = 4;
-  const barW = Math.max(2, (w - gap * (data.length - 1)) / data.length);
+  const n = data.length;
+  const slot = w / n;
+  const barW = Math.max(1, slot * 0.7);
 
   return (
     <Svg width={width} height={height}>
       {data.map((v, i) => {
         const barH = (v / max) * h;
-        const x = pad + i * (barW + gap);
+        const x = pad + i * slot + (slot - barW) / 2;
         const y = pad + h - barH;
         return (
           <Rect key={i} x={x} y={y} width={barW} height={barH} fill={color} rx={2} />
