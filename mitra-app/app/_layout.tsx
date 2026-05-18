@@ -95,6 +95,7 @@ function RootNavigator() {
             animation: "slide_from_bottom",
           }}
         />
+        <Stack.Screen name="workout/complete" options={{ headerShown: false, presentation: "modal", animation: "slide_from_bottom", gestureEnabled: false }} />
       </Stack>
     </>
   );
