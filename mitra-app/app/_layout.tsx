@@ -101,6 +101,7 @@ function RootNavigator() {
         <Stack.Screen name="workout/complete" options={{ headerShown: false, presentation: "modal", animation: "slide_from_bottom", gestureEnabled: false }} />
         <Stack.Screen name="pr/[exerciseId]" options={{ headerShown: false }} />
         <Stack.Screen name="classes/[id]" options={{ headerShown: false }} />
+        <Stack.Screen name="classes/rate/[bookingId]" options={{ headerShown: false }} />
       </Stack>
     </>
   );
