@@ -65,6 +65,7 @@ export function useClassDetail(scheduleId: string, date: string) {
             ...(spotNumber ? { spot_number: spotNumber } : {}),
           },
         });
+        if (r.error) return { success: false as const, error: r.error };
         return { success: true as const, waitlist: !!r.data?.waitlist };
       } catch (err) {
         return { success: false as const, error: err instanceof Error ? err.message : "Erro ao agendar" };
@@ -76,12 +77,12 @@ export function useClassDetail(scheduleId: string, date: string) {
   const cancel = useCallback(
     async (bookingId: string) => {
       try {
-        await cancelM.mutateAsync({
+        const r = await cancelM.mutateAsync({
           functionName: "classes/cancel",
           method: "POST",
           body: { booking_id: bookingId },
         });
-        return true;
+        return !r.error;
       } catch {
         return false;
       }

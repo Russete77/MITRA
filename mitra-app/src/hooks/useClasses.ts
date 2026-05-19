@@ -85,6 +85,7 @@ export function useClasses() {
             ...(spotNumber ? { spot_number: spotNumber } : {}),
           },
         });
+        if (res.error) return { success: false as const, error: res.error };
         return { success: true as const, waitlist: !!res.data?.waitlist };
       } catch (err) {
         return {

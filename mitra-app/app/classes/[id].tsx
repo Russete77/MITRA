@@ -16,6 +16,7 @@ export default function ClassDetailScreen() {
   const { detail, loading, error, isOffline, book, cancel } = useClassDetail(String(id), String(date));
   const [spot, setSpot] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
+  const [errMsg, setErrMsg] = useState<string | null>(null);
 
   const ct = detail?.schedule.class_type ?? null;
   const spotCount = ct?.spot_count ?? null;
@@ -29,9 +30,11 @@ export default function ClassDetailScreen() {
     if (busy) return;
     if (spotCount && spotCount > 0 && spot == null) return;
     setBusy(true);
+    setErrMsg(null);
     try {
       const r = await book(spot ?? undefined);
       if (r.success) router.back();
+      else setErrMsg(r.error ?? "Não foi possível agendar.");
     } finally {
       setBusy(false);
     }
@@ -40,9 +43,11 @@ export default function ClassDetailScreen() {
   const onCancel = async () => {
     if (busy || !mine) return;
     setBusy(true);
+    setErrMsg(null);
     try {
       const ok = await cancel(mine.id);
       if (ok) router.back();
+      else setErrMsg("Não foi possível cancelar.");
     } finally {
       setBusy(false);
     }
@@ -139,6 +144,11 @@ export default function ClassDetailScreen() {
       </ScrollView>
 
       <View style={styles.footer}>
+        {errMsg && (
+          <Typography variant="bodySmall" color={colors.error} style={styles.errMsg} accessibilityRole="alert">
+            {errMsg}
+          </Typography>
+        )}
         {mine ? (
           <Button title="CANCELAR" onPress={onCancel} variant="ghost" fullWidth disabled={busy} accessibilityLabel="Cancelar agendamento" />
         ) : (
@@ -174,4 +184,5 @@ const styles = StyleSheet.create({
   spotSel: { backgroundColor: colors.yellow, borderColor: colors.yellow },
   spotMine: { backgroundColor: colors.yellow, borderColor: colors.yellow },
   footer: { padding: spacing.lg, borderTopWidth: 1, borderTopColor: colors.ink70 },
+  errMsg: { marginBottom: spacing.sm, textAlign: "center" },
 });
