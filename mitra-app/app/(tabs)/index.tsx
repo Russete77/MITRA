@@ -263,10 +263,10 @@ export default function HomeScreen() {
                 </View>
                 <View style={styles.classInfo}>
                   <Typography variant="body" color={colors.ink} style={styles.className}>
-                    {s.class_name}
+                    {s.name}
                   </Typography>
                   <Typography variant="bodySmall" color={colors.ink50}>
-                    {s.instructor_name}
+                    {s.instructor}
                   </Typography>
                 </View>
                 <Typography variant="label" color={colors.ink50} style={styles.classTime}>
