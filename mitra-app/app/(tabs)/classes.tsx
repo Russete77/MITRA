@@ -23,7 +23,7 @@ export default function ClassesScreen() {
   }, [refresh]);
 
   const bookedScheduleIds = useMemo(
-    () => new Set((myBookings as any[]).map((b) => b.class_schedule_id)),
+    () => new Set(myBookings.map((b: any) => b.class_schedule_id)),
     [myBookings],
   );
 
@@ -33,7 +33,7 @@ export default function ClassesScreen() {
   );
 
   const unrated = useMemo(
-    () => (pastBookings as any[]).filter((b) => !b.rated),
+    () => pastBookings.filter((b: any) => !b.rated),
     [pastBookings],
   );
 

@@ -42,6 +42,10 @@ export function useClasses() {
         api<{ bookings: any[]; past: any[] }>("classes/my-bookings"),
       ]);
       if (schedRes.error) return { data: null, error: schedRes.error };
+      if (bookRes.error) {
+        // Agenda ainda renderiza; badges "AGENDADO"/banner de avaliar degradam p/ vazio.
+        console.warn("[useClasses] my-bookings falhou:", bookRes.error);
+      }
       return {
         data: {
           schedules: (schedRes.data?.schedules ?? []).map(normalizeSchedule),
