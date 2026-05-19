@@ -102,13 +102,19 @@ export function useClasses() {
       if (!user) return false;
 
       try {
-        await cancelBookingMutation.mutateAsync({
+        const r = await cancelBookingMutation.mutateAsync({
           functionName: "classes/cancel",
           method: "POST",
           body: {
             booking_id: bookingId,
           },
         });
+        // api() resolve o envelope {data,error} sem rejeitar em 4xx/5xx —
+        // checar r.error explicitamente (não confiar no try/catch).
+        if (r.error) {
+          console.warn("Erro ao cancelar aula:", r.error);
+          return false;
+        }
         return true;
       } catch (err) {
         console.error("Erro ao cancelar aula:", err);

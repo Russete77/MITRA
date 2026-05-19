@@ -81,7 +81,13 @@ export async function handleClasses(ctx: RouteContext): Promise<Response> {
     }).select().single();
     if (bookingErr) {
       if ((bookingErr as { code?: string }).code === "23505") {
-        return jsonResponse({ error: "Lugar indisponível." }, 409);
+        // Dois índices únicos parciais: idx_cb_spot_unique (lugar já tomado)
+        // e idx_cb_unique (reserva duplicada do mesmo usuário p/ a aula+data).
+        const cMsg = (bookingErr as { message?: string }).message || "";
+        if (cMsg.includes("idx_cb_spot_unique")) {
+          return jsonResponse({ error: "Lugar indisponível." }, 409);
+        }
+        return jsonResponse({ error: "Você já reservou esta aula." }, 409);
       }
       return jsonResponse({ error: "Não foi possível concluir a reserva." }, 500);
     }
@@ -104,11 +110,15 @@ export async function handleClasses(ctx: RouteContext): Promise<Response> {
     if (!body.booking_id) return jsonResponse({ errors: ["booking_id é obrigatório"] }, 400);
 
     const { booking_id } = body;
-    await supabase
+    const { error: cancelErr } = await supabase
       .from("class_bookings")
       .update({ status: "cancelled", cancelled_at: new Date().toISOString() })
       .eq("id", booking_id)
       .eq("user_id", userId);
+
+    if (cancelErr) {
+      return jsonResponse({ error: "Não foi possível cancelar a reserva." }, 500);
+    }
 
     return jsonResponse({ ok: true });
   }
@@ -191,9 +201,19 @@ export async function handleClasses(ctx: RouteContext): Promise<Response> {
       .map((b: { spot_number: number | null }) => b.spot_number)
       .filter((n): n is number => typeof n === "number");
     const booked_count = (bookings || []).length;
-    const mine = (bookings || []).find(
-      (b: { user_id: string }) => b.user_id === userId,
-    );
+
+    // Reserva própria considerando TAMBÉM waitlist (a query acima é só
+    // confirmed/attended p/ capacidade+grade; waitlist precisa aparecer
+    // p/ o aluno poder cancelar pela tela de detalhe).
+    const { data: ownRows } = await supabase
+      .from("class_bookings")
+      .select("id, status, spot_number")
+      .eq("class_schedule_id", id)
+      .eq("class_date", date)
+      .eq("user_id", userId)
+      .in("status", ["confirmed", "attended", "waitlist"])
+      .limit(1);
+    const mine = ownRows?.[0];
     const user_booking = mine
       ? { id: mine.id, status: mine.status, spot_number: mine.spot_number }
       : null;
