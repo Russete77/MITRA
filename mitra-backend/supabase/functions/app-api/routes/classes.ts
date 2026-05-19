@@ -55,12 +55,15 @@ export async function handleClasses(ctx: RouteContext): Promise<Response> {
       if (!Number.isInteger(reqSpot) || reqSpot < 1 || reqSpot > spotCount) {
         return jsonResponse({ error: "Selecione um lugar válido." }, 400);
       }
-      const { data: taken } = await supabase
+      const { data: taken, error: takenErr } = await supabase
         .from("class_bookings")
         .select("spot_number")
         .eq("class_schedule_id", class_schedule_id)
         .eq("class_date", class_date)
         .in("status", ["confirmed", "attended"]);
+      if (takenErr) {
+        return jsonResponse({ error: "Não foi possível verificar o lugar. Tente novamente." }, 503);
+      }
       const takenSet = new Set((taken || []).map((t: { spot_number: number | null }) => t.spot_number));
       if (takenSet.has(reqSpot)) {
         return jsonResponse({ error: "Lugar indisponível." }, 409);
@@ -68,7 +71,7 @@ export async function handleClasses(ctx: RouteContext): Promise<Response> {
       spotNumber = reqSpot;
     }
 
-    const { data: booking } = await supabase.from("class_bookings").insert({
+    const { data: booking, error: bookingErr } = await supabase.from("class_bookings").insert({
       user_id: userId,
       class_schedule_id,
       class_date,
@@ -76,6 +79,12 @@ export async function handleClasses(ctx: RouteContext): Promise<Response> {
       waitlist_position: isWaitlist ? (booked || 0) - maxCap + 1 : null,
       spot_number: spotNumber,
     }).select().single();
+    if (bookingErr) {
+      if ((bookingErr as { code?: string }).code === "23505") {
+        return jsonResponse({ error: "Lugar indisponível." }, 409);
+      }
+      return jsonResponse({ error: "Não foi possível concluir a reserva." }, 500);
+    }
 
     await recordEvent(supabase, {
       p_category: "class",

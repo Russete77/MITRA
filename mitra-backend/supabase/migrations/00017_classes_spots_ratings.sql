@@ -12,6 +12,12 @@ ALTER TABLE class_types
 ALTER TABLE class_bookings
   ADD COLUMN IF NOT EXISTS spot_number INTEGER;
 
+-- Um lugar/bike por (aula, data) entre reservas não-canceladas ativas.
+-- Fecha a corrida TOCTOU: a 2ª reserva simultânea do mesmo lugar falha no INSERT.
+CREATE UNIQUE INDEX IF NOT EXISTS idx_cb_spot_unique
+  ON class_bookings (class_schedule_id, class_date, spot_number)
+  WHERE spot_number IS NOT NULL AND status IN ('confirmed', 'attended');
+
 CREATE TABLE IF NOT EXISTS class_ratings (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   booking_id UUID NOT NULL UNIQUE REFERENCES class_bookings(id) ON DELETE CASCADE,
