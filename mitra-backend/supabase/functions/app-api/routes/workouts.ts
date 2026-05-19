@@ -163,7 +163,34 @@ export async function handleWorkouts(ctx: RouteContext): Promise<Response> {
       return jsonResponse({ session });
     }
 
-    // GET: history
+    // GET single: ?id=<uuid> → sessão do próprio usuário com séries
+    const sessionId = url.searchParams.get("id");
+    if (sessionId) {
+      const { data: one } = await supabase
+        .from("workout_sessions")
+        .select(`
+          *,
+          template:workout_templates(name, category),
+          plan_day:workout_plan_days(day_label, focus)
+        `)
+        .eq("id", sessionId)
+        .eq("user_id", userId)
+        .single();
+
+      if (!one) {
+        return jsonResponse({ error: "Session not found" }, 404);
+      }
+
+      const { data: sets } = await supabase
+        .from("workout_session_sets")
+        .select("*, exercise:exercises(id, name, muscle_group, gif_url)")
+        .eq("session_id", sessionId)
+        .order("set_number", { ascending: true });
+
+      return jsonResponse({ session: { ...one, sets: sets || [] } });
+    }
+
+    // GET: history (lista)
     const { data } = await supabase
       .from("workout_sessions")
       .select(`
@@ -329,7 +356,7 @@ export async function handleWorkouts(ctx: RouteContext): Promise<Response> {
     // Load progression for specific exercise or top exercises
     let loadQuery = supabase
       .from("exercise_load_history")
-      .select("exercise_id, load_kg, reps_completed, is_pr, performed_at, exercises(name, muscle_group)")
+      .select("exercise_id, load_kg, reps_completed, is_pr, performed_at, session_id, exercises(name, muscle_group)")
       .eq("user_id", userId)
       .gte("performed_at", since.toISOString())
       .order("performed_at", { ascending: true });
@@ -369,6 +396,46 @@ export async function handleWorkouts(ctx: RouteContext): Promise<Response> {
 
   // ── GET /workouts/prs → personal records ───────────────────────────────
   if (action === "prs" && method === "GET") {
+    // Detalhe de PR de UM exercício: ?exercise_id=<uuid>
+    const prExerciseId = url.searchParams.get("exercise_id");
+    if (prExerciseId) {
+      const { data: recs } = await supabase
+        .from("exercise_load_history")
+        .select("load_kg, reps_completed, performed_at, is_pr, exercises(id, name, muscle_group)")
+        .eq("user_id", userId)
+        .eq("exercise_id", prExerciseId)
+        .order("performed_at", { ascending: false });
+
+      const all = recs || [];
+      const prRecs = all.filter((r: any) => r.is_pr);
+      const current = prRecs[0]?.load_kg ?? null;
+      const previous = prRecs[1]?.load_kg ?? null;
+      const exercise = (all[0] as any)?.exercises ?? null;
+      const since = new Date();
+      since.setDate(since.getDate() - 365);
+      const progression = [...all]
+        .filter((r: any) => new Date(r.performed_at) >= since)
+        .sort(
+          (a: any, b: any) =>
+            new Date(a.performed_at).getTime() - new Date(b.performed_at).getTime(),
+        )
+        .map((r: any) => ({
+          performed_at: r.performed_at,
+          load_kg: r.load_kg,
+          is_pr: r.is_pr,
+        }));
+
+      return jsonResponse({
+        exercise_id: prExerciseId,
+        exercise,
+        current,
+        previous,
+        delta_kg: current != null && previous != null ? current - previous : null,
+        records: prRecs,
+        progression,
+      });
+    }
+
     const { data: prs } = await supabase
       .from("exercise_load_history")
       .select("exercise_id, load_kg, reps_completed, performed_at, exercises(id, name, muscle_group, equipment)")
@@ -388,6 +455,29 @@ export async function handleWorkouts(ctx: RouteContext): Promise<Response> {
       personal_records: Object.values(latestPRs),
       total: Object.keys(latestPRs).length,
     });
+  }
+
+  // ── GET /workouts/exercises → catálogo público (autenticado) ───────────
+  if (action === "exercises" && method === "GET") {
+    const q = (url.searchParams.get("q") || "").trim();
+    const mg = (url.searchParams.get("muscle_group") || "").trim();
+    const limit = Math.min(50, Math.max(1, parseInt(url.searchParams.get("limit") || "30", 10)));
+    const offset = Math.max(0, parseInt(url.searchParams.get("offset") || "0", 10));
+
+    let query = supabase
+      .from("exercises")
+      .select(
+        "id, name, slug, muscle_group, gif_url, video_url, video_duration_seconds",
+        { count: "exact" },
+      )
+      .order("name", { ascending: true })
+      .range(offset, offset + limit - 1);
+
+    if (q) query = query.ilike("name", `%${q}%`);
+    if (mg && mg.toLowerCase() !== "todos") query = query.eq("muscle_group", mg);
+
+    const { data, count } = await query;
+    return jsonResponse({ exercises: data || [], total: count || 0 });
   }
 
   return jsonResponse({ error: "Not found" }, 404);

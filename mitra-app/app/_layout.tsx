@@ -70,6 +70,9 @@ function RootNavigator() {
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="chat/[kind]" options={{ headerShown: false }} />
         <Stack.Screen name="workout/[planId]" options={{ headerShown: false }} />
+        <Stack.Screen name="exercises/index" options={{ headerShown: false }} />
+        <Stack.Screen name="exercises/[id]" options={{ headerShown: false }} />
+        <Stack.Screen name="workout/session/[id]" options={{ headerShown: false }} />
         <Stack.Screen name="workout/live" options={{ headerShown: false, gestureEnabled: false }} />
         <Stack.Screen
           name="settings"
@@ -96,6 +99,7 @@ function RootNavigator() {
           }}
         />
         <Stack.Screen name="workout/complete" options={{ headerShown: false, presentation: "modal", animation: "slide_from_bottom", gestureEnabled: false }} />
+        <Stack.Screen name="pr/[exerciseId]" options={{ headerShown: false }} />
       </Stack>
     </>
   );
