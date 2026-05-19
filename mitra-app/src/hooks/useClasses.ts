@@ -13,6 +13,7 @@ import {
 } from "./useOfflineQuery";
 import { useAuth } from "../providers/AuthProvider";
 import { api } from "@/lib/api";
+import { normalizeSchedule, type ScheduleRaw, type ClassRow } from "@/lib/classes";
 
 function apiMutation<T = unknown>(vars: ApiMutationVars) {
   return api<T>(vars.functionName, {
@@ -22,63 +23,39 @@ function apiMutation<T = unknown>(vars: ApiMutationVars) {
   });
 }
 
-export interface ClassSchedule {
-  id: string;
-  class_name: string;
-  class_color: string | null;
-  instructor_name: string;
-  gym_name: string;
-  day_of_week: number;
-  start_time: string;
-  end_time: string;
-  duration_minutes: number;
-  max_capacity: number;
-  booked_count: number;
-  user_booking_status: "confirmed" | "waitlist" | null;
-}
-
-export interface MyBooking {
-  id: string;
-  class_name: string;
-  class_date: string;
-  start_time: string;
-  end_time: string;
-  gym_name: string;
-  instructor_name: string;
-  status: string;
-  waitlist_position: number | null;
-}
-
-export interface ClassesData {
-  schedules: ClassSchedule[];
-  myBookings: MyBooking[];
-}
-
 export function useClasses() {
-  const { user } = useAuth();
+  const { user, profile } = useAuth();
   const queryClient = useQueryClient();
 
-  const { data, isLoading, error, refetch, isOffline } = useOfflineQuery<ClassesData>(
-    ["classes", user?.id],
+  const gymId = profile?.home_gym_id;
+  const { data, isLoading, error, refetch, isOffline } = useOfflineQuery<{
+    schedules: ClassRow[];
+    bookings: any[];
+    past: any[];
+  }>(
+    ["classes", user?.id, gymId],
     async () => {
       const [schedRes, bookRes] = await Promise.all([
-        api<{ schedules: ClassSchedule[] }>("gyms/classes"),
-        api<{ bookings: MyBooking[] }>("classes/my-bookings"),
+        gymId
+          ? api<{ schedules: ScheduleRaw[] }>("gyms/classes", { params: { gym_id: gymId } })
+          : Promise.resolve({ data: { schedules: [] }, error: null }),
+        api<{ bookings: any[]; past: any[] }>("classes/my-bookings"),
       ]);
       if (schedRes.error) return { data: null, error: schedRes.error };
+      if (bookRes.error) {
+        // Agenda ainda renderiza; badges "AGENDADO"/banner de avaliar degradam p/ vazio.
+        console.warn("[useClasses] my-bookings falhou:", bookRes.error);
+      }
       return {
         data: {
-          schedules: schedRes.data?.schedules ?? [],
-          myBookings: bookRes.data?.bookings ?? [],
+          schedules: (schedRes.data?.schedules ?? []).map(normalizeSchedule),
+          bookings: bookRes.data?.bookings ?? [],
+          past: bookRes.data?.past ?? [],
         },
         error: null,
       };
     },
-    {
-      enabled: !!user,
-      staleTime: 1000 * 60 * 5, // 5 min
-      gcTime: 1000 * 60 * 60 * 24, // 24h
-    }
+    { enabled: !!user, staleTime: 1000 * 60 * 5, gcTime: 1000 * 60 * 60 * 24 },
   );
 
   const invalidate = {
@@ -96,31 +73,28 @@ export function useClasses() {
   );
 
   const bookClass = useCallback(
-    async (scheduleId: string, date: Date) => {
-      if (!user) return { success: false, error: "Não autenticado" };
-
-      const classDate = date.toISOString().split("T")[0];
-      const schedule = data?.schedules.find((s) => s.id === scheduleId);
-
-      if (!schedule) return { success: false, error: "Aula não encontrada" };
-
-      const status = schedule.booked_count >= schedule.max_capacity ? "waitlist" : "confirmed";
-
+    async (scheduleId: string, classDate: string, spotNumber?: number) => {
+      if (!user) return { success: false as const, error: "Não autenticado" };
       try {
-        await bookClassMutation.mutateAsync({
+        const res = await bookClassMutation.mutateAsync({
           functionName: "classes/book",
           method: "POST",
           body: {
             class_schedule_id: scheduleId,
             class_date: classDate,
+            ...(spotNumber ? { spot_number: spotNumber } : {}),
           },
         });
-        return { success: true, status };
+        if (res.error) return { success: false as const, error: res.error };
+        return { success: true as const, waitlist: !!res.data?.waitlist };
       } catch (err) {
-        return { success: false, error: err instanceof Error ? err.message : "Erro ao agendar" };
+        return {
+          success: false as const,
+          error: err instanceof Error ? err.message : "Erro ao agendar",
+        };
       }
     },
-    [user, data, bookClassMutation]
+    [user, bookClassMutation],
   );
 
   const cancelBooking = useCallback(
@@ -128,13 +102,19 @@ export function useClasses() {
       if (!user) return false;
 
       try {
-        await cancelBookingMutation.mutateAsync({
+        const r = await cancelBookingMutation.mutateAsync({
           functionName: "classes/cancel",
           method: "POST",
           body: {
             booking_id: bookingId,
           },
         });
+        // api() resolve o envelope {data,error} sem rejeitar em 4xx/5xx —
+        // checar r.error explicitamente (não confiar no try/catch).
+        if (r.error) {
+          console.warn("Erro ao cancelar aula:", r.error);
+          return false;
+        }
         return true;
       } catch (err) {
         console.error("Erro ao cancelar aula:", err);
@@ -146,7 +126,9 @@ export function useClasses() {
 
   return {
     schedules: data?.schedules ?? [],
-    myBookings: data?.myBookings ?? [],
+    myBookings: data?.bookings ?? [],
+    pastBookings: data?.past ?? [],
+    hasGym: !!gymId,
     loading: isLoading,
     isOffline,
     error,
